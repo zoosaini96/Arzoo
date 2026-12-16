@@ -107,9 +107,9 @@ extra='<div class="frame"></div>',blogo='LOGO'),
 .f .qr{position:absolute;right:.2in;bottom:.07in}
 .f .qr img{width:.38in;height:.38in;background:#fff;padding:.02in;box-sizing:content-box;border-radius:.03in}
 .f .qr span{color:var(--navy)}
-.bk{background:#fff!important}
+.bk{background:#3F8BBF!important}
 .bk .sub{color:var(--gray)}
-.bk .frame{position:absolute;inset:calc(.12in + var(--b));background:#DCEDF8;border:.8pt solid #9CC7E6;border-radius:.07in}
+.bk .frame{position:absolute;inset:calc(.12in + var(--b));background:#DCEDF8;border-radius:.07in}
 ''',front=f'''<div class="card f"><div class="band"></div><div class="circ"><img src="PHOTO"></div><div class="in">
 <img class="lg" src="LOGO"><div class="tx"><div class="name">Arju Saini</div><div class="title">MORTGAGE ASSOCIATE</div><div class="rule"></div><div class="ct">{CONTACT}</div></div>
 {SVCS}<div class="qr"><img src="QRSRC"><span>SCAN TO SAVE</span></div></div></div>''',
