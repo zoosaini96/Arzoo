@@ -1,5 +1,6 @@
 import base64, pathlib
 b64=lambda p: base64.b64encode(pathlib.Path(p).read_bytes()).decode()
+qr=f"data:image/svg+xml;base64,{b64('qr.svg')}"
 logo=f"data:image/png;base64,{b64('logo.png')}"
 photo=f"data:image/png;base64,{b64('headshot.png')}"
 tpl=r'''<!DOCTYPE html><html><head><meta charset="utf-8">
@@ -24,12 +25,21 @@ body{font-family:Montserrat,sans-serif;background:BODYBG;color:var(--navy)}
 .ic svg{width:.08in;height:.08in;fill:#fff}
 .svc{margin-top:.1in;font-size:4.6pt;font-weight:600;letter-spacing:.7pt;color:var(--gray)}
 .svc b{color:var(--blue);margin:0 .03in}
+.svcs{position:absolute;left:.15in;bottom:.17in;display:flex}
+.s{width:.43in;display:flex;flex-direction:column;align-items:center;text-align:center;border-left:.6pt solid #cfd8e0}
+.s:first-child{border-left:0}
+.s svg{width:.17in;height:.17in;fill:var(--navy)}
+.s span{margin-top:.03in;font-size:3.7pt;line-height:1.2;font-weight:700;letter-spacing:.2pt;color:var(--gray);min-height:.1in}
 .flogo{position:absolute;left:.22in;bottom:.2in;height:.4in}
 /* BACK */
-.bk .in{display:flex;flex-direction:column;align-items:center;justify-content:center}
-.blogo{height:.78in;margin-top:-.18in}
-.tag{margin-top:.12in;font-size:7pt;font-weight:700;letter-spacing:2.4pt;display:flex;align-items:center;gap:.08in}
-.tag:before,.tag:after{content:"";width:.28in;height:1pt;background:var(--blue)}
+.bk .in{display:flex;align-items:center;justify-content:center;gap:.32in;padding-bottom:.2in}
+.bmain{display:flex;flex-direction:column;align-items:center}
+.qr{display:flex;flex-direction:column;align-items:center}
+.qr img{width:.8in;height:.8in;padding:.04in;border:1pt solid var(--blue);border-radius:.05in;box-sizing:content-box}
+.qr span{font-size:4.3pt;font-weight:600;letter-spacing:1pt;color:var(--gray);margin-top:.05in}
+.blogo{height:.72in}
+.tag{margin-top:.1in;font-size:6pt;font-weight:700;letter-spacing:1.8pt;display:flex;align-items:center;gap:.08in}
+.tag:before,.tag:after{content:"";width:.16in;height:1pt;background:var(--blue)}
 .sub{font-size:5pt;letter-spacing:1.6pt;color:var(--gray);margin-top:.03in;font-weight:500}
 .band{position:absolute;left:0;right:0;bottom:0;height:calc(.24in + var(--b));background:var(--navy);color:#fff;font-size:6.4pt;font-weight:500;letter-spacing:.6pt;display:flex;align-items:flex-start;justify-content:center;gap:.16in;padding-top:.07in}
 .band i{color:var(--blue);font-style:normal}
@@ -41,16 +51,16 @@ body{font-family:Montserrat,sans-serif;background:BODYBG;color:var(--navy)}
  <div class="rule"></div>
  <div class="row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span>587-966-4725</div>
  <div class="row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/></svg></span>mortgageswithsaini@gmail.com</div>
- <img class="flogo" src="LOGO">
+ <div class="svcs"><div class="s"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>PURCHASE</span></div><div class="s"><svg viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0 0 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 0 0 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg><span>REFINANCE</span></div><div class="s"><svg viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg><span>HOME<br>EQUITY</span></div><div class="s"><svg viewBox="0 0 24 24"><path d="M17 11V3H7v4H3v14h8v-4h2v4h8V11h-4zM7 19H5v-2h2v2zm0-4H5v-2h2v2zm0-4H5V9h2v2zm4 4H9v-2h2v2zm0-4H9V9h2v2zm0-4H9V5h2v2zm4 8h-2v-2h2v2zm0-4h-2V9h2v2zm0-4h-2V5h2v2zm4 12h-2v-2h2v2zm0-4h-2v-2h2v2z"/></svg><span>INVESTMENT<br>PROPERTIES</span></div></div>
 </div></div>
 <div class="card bk"><div class="top"></div><div class="in">
- <img class="blogo" src="LOGO">
+ <div class="bmain"><img class="blogo" src="LOGO">
  <div class="tag">STRONGER TOGETHER</div>
- <div class="sub">FOR YOUR FINANCIAL FUTURE</div>
- <div class="svc">PURCHASE<b>·</b>REFINANCE<b>·</b>HOME EQUITY<b>·</b>INVESTMENT PROPERTIES</div>
+ <div class="sub">FOR YOUR FINANCIAL FUTURE</div></div>
+ <div class="qr"><img src="QRSRC"><span>SCAN TO SAVE CONTACT</span></div>
 </div><div class="band"><span><i>T</i>&nbsp; 587-966-4725</span><span><i>E</i>&nbsp; mortgageswithsaini@gmail.com</span></div></div>
 </body></html>'''
 def make(bleed,bodybg,mock):
-    return tpl.replace('BLEED',bleed).replace('BODYBG',bodybg).replace('MOCK',mock).replace('PHOTO',photo).replace('LOGO',logo)
+    return tpl.replace('BLEED',bleed).replace('BODYBG',bodybg).replace('MOCK',mock).replace('PHOTO',photo).replace('LOGO',logo).replace('QRSRC',qr)
 pathlib.Path('card-print.html').write_text(make('0.125in','#fff',''))
 pathlib.Path('card-preview.html').write_text(make('0in','#d9dde2;padding:.4in;display:flex;flex-direction:column;gap:.35in;width:max-content','border-radius:.12in;box-shadow:0 .08in .25in rgba(0,0,0,.25)'))
