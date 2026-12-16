@@ -1,0 +1,101 @@
+import base64, pathlib, re
+b64=lambda p: base64.b64encode(pathlib.Path(p).read_bytes()).decode()
+QR=f"data:image/svg+xml;base64,{b64('qr.svg')}"
+LOGO=f"data:image/png;base64,{b64('logo.png')}"
+LOGOW=f"data:image/png;base64,{b64('logo-white.png')}"
+PHOTO=f"data:image/png;base64,{b64('headshot.png')}"
+src=open('build.py').read()
+PHONE=re.search(r'<svg viewBox="0 0 24 24"><path d="M6\.6.*?</svg>',src).group(0)
+MAIL=re.search(r'<svg viewBox="0 0 24 24"><path d="M20 4H4.*?</svg>',src).group(0)
+SVCS=re.search(r'<div class="svcs">.*?</div></div>(?=\n</div></div>)',src,re.S).group(0)
+
+HEAD='''<!DOCTYPE html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--b:BLEED;--blue:#3F8BBF;--navy:#1E3448;--gray:#6D6E71;--soft:#EAF3F9;--sky:#8EC3E6}
+*{margin:0;padding:0;box-sizing:border-box}
+@page{size:calc(3.5in + 2*var(--b)) calc(2in + 2*var(--b));margin:0}
+body{font-family:Montserrat,sans-serif;background:BODYBG;color:var(--navy)}
+.card{width:calc(3.5in + 2*var(--b));height:calc(2in + 2*var(--b));position:relative;overflow:hidden;background:#fff;page-break-after:always;MOCK}
+.in{position:absolute;inset:var(--b)}
+.circ{position:absolute;border-radius:50%;overflow:hidden;background:var(--soft)}
+.circ img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;transform:scale(1.3);transform-origin:50% 25%}
+.name{font-weight:700;letter-spacing:-.2pt;line-height:1}
+.title{font-weight:600;letter-spacing:2pt;color:var(--blue)}
+.row{display:flex;align-items:center;gap:.07in;font-weight:500}
+.ic{width:.15in;height:.15in;border-radius:50%;display:grid;place-items:center;flex:none}
+.ic svg{width:.08in;height:.08in}
+.svcs{display:flex}
+.s{width:.43in;display:flex;flex-direction:column;align-items:center;text-align:center;border-left:.6pt solid #cfd8e0}
+.s:first-child{border-left:0}
+.s svg{width:.16in;height:.16in}
+.s span{margin-top:.03in;font-size:3.7pt;line-height:1.2;font-weight:700;letter-spacing:.2pt;min-height:.1in}
+.qr{display:flex;flex-direction:column;align-items:center}
+.qr img{display:block}
+.qr span{font-size:3.2pt;font-weight:700;letter-spacing:.5pt;margin-top:.025in}
+.bk .in{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.blogo{height:.9in}
+.tag{margin-top:.12in;font-size:7pt;font-weight:700;letter-spacing:2.4pt;display:flex;align-items:center;gap:.08in}
+.tag:before,.tag:after{content:"";width:.28in;height:1pt;background:var(--blue)}
+.sub{font-size:5pt;letter-spacing:1.6pt;margin-top:.03in;font-weight:500}
+STYLE
+</style></head><body>'''
+CONTACT=f'<div class="row"><span class="ic">{PHONE}</span>587-966-4725</div><div class="row"><span class="ic">{MAIL}</span>mortgageswithsaini@gmail.com</div>'
+BACK='<div class="card bk">EXTRA<div class="in"><img class="blogo" src="BLOGO"><div class="tag">STRONGER TOGETHER</div><div class="sub">FOR YOUR FINANCIAL FUTURE</div></div></div>'
+
+styles={
+# Style 2: Navy Elegant
+'navy':dict(css='''
+.f{background:var(--navy)!important;color:#fff}
+.f .glow{position:absolute;right:-.5in;top:-.6in;width:2.4in;height:2.4in;border-radius:50%;background:radial-gradient(circle,rgba(63,139,191,.35),rgba(63,139,191,0) 70%)}
+.f .ring{position:absolute;right:calc(.26in + var(--b));top:calc(.17in + var(--b));width:1.16in;height:1.16in;border-radius:50%;border:1.5pt solid var(--blue)}
+.f .circ{right:calc(.31in + var(--b));top:calc(.22in + var(--b));width:1.06in;height:1.06in}
+.f .lg{position:absolute;left:.2in;top:.16in;height:.27in}
+.f .name{position:absolute;left:.2in;top:.55in;font-size:16pt;color:#fff}
+.f .title{position:absolute;left:.2in;top:.82in;font-size:5.8pt;color:var(--sky)}
+.f .rule{position:absolute;left:.2in;top:.97in;width:.4in;height:1.2pt;background:var(--blue)}
+.f .ct{position:absolute;left:.2in;top:1.07in;font-size:6.5pt;display:flex;flex-direction:column;gap:.045in}
+.f .ic{background:var(--blue)}.f .ic svg{fill:#fff}
+.f .svcs{position:absolute;left:.13in;bottom:.1in}
+.f .s{border-color:rgba(255,255,255,.25)}.f .s svg{fill:var(--sky)}.f .s span{color:#dfe8ef}
+.f .qr{position:absolute;right:.38in;bottom:.09in;background:#fff;border-radius:.04in;padding:.055in .055in .03in}
+.f .qr img{width:.38in;height:.38in}.f .qr span{color:var(--navy);font-size:2.9pt}
+.bk{background:var(--navy)!important;color:#fff}
+.bk .sub{color:#c9d6e0}.bk .tag:before,.bk .tag:after{background:var(--sky)}
+.bk .glow{position:absolute;left:50%;top:50%;width:2.6in;height:2.6in;transform:translate(-50%,-55%);border-radius:50%;background:radial-gradient(circle,rgba(63,139,191,.3),rgba(63,139,191,0) 70%)}
+''',front=f'''<div class="card f"><div class="glow"></div><div class="ring"></div><div class="circ"><img src="PHOTO"></div><div class="in">
+<img class="lg" src="LOGOW"><div class="name">Arju Saini</div><div class="title">MORTGAGE ASSOCIATE</div><div class="rule"></div>
+<div class="ct">{CONTACT}</div>{SVCS}<div class="qr"><img src="QRSRC"><span>SCAN TO SAVE</span></div></div></div>''',
+extra='<div class="glow"></div>',blogo='LOGOW'),
+# Style 3: Soft Modern
+'modern':dict(css='''
+.f .circ{left:calc(.2in + var(--b));top:calc(.18in + var(--b));width:.95in;height:.95in;border:2.5pt solid #fff;box-shadow:0 0 0 1.2pt var(--blue)}
+.f .tx{position:absolute;left:1.3in;top:.22in}
+.f .name{font-size:16pt}
+.f .title{font-size:5.6pt;margin-top:.06in}
+.f .rule{width:.4in;height:1.2pt;background:var(--blue);margin:.08in 0 .08in}
+.f .ct{font-size:6.4pt;display:flex;flex-direction:column;gap:.045in}
+.f .ic{background:var(--navy)}.f .ic svg{fill:#fff}
+.f .lg{position:absolute;right:.18in;top:.16in;height:.26in}
+.f .band{position:absolute;left:0;right:0;bottom:0;height:calc(.6in + var(--b));background:var(--soft);border-top:1.2pt solid var(--blue)}
+.f .svcs{position:absolute;left:.22in;bottom:.12in}
+.f .s{width:.5in}.f .s svg{fill:var(--blue)}.f .s span{color:var(--navy)}
+.f .qr{position:absolute;right:.2in;bottom:.07in}
+.f .qr img{width:.38in;height:.38in;background:#fff;padding:.02in;box-sizing:content-box;border-radius:.03in}
+.f .qr span{color:var(--navy)}
+.bk{background:var(--soft)!important}
+.bk .sub{color:var(--gray)}
+.bk .frame{position:absolute;inset:calc(.12in + var(--b));border:.8pt solid var(--blue);border-radius:.06in;opacity:.6}
+''',front=f'''<div class="card f"><div class="band"></div><div class="circ"><img src="PHOTO"></div><div class="in">
+<img class="lg" src="LOGO"><div class="tx"><div class="name">Arju Saini</div><div class="title">MORTGAGE ASSOCIATE</div><div class="rule"></div><div class="ct">{CONTACT}</div></div>
+{SVCS}<div class="qr"><img src="QRSRC"><span>SCAN TO SAVE</span></div></div></div>''',
+extra='<div class="frame"></div>',blogo='LOGO'),
+}
+for k,s in styles.items():
+    def make(bleed,bodybg,mock):
+        h=HEAD.replace('STYLE',s['css'])+s['front']+BACK.replace('EXTRA',s['extra']).replace('BLOGO',s['blogo'])+'</body></html>'
+        for a,b in [('BLEED',bleed),('BODYBG',bodybg),('MOCK',mock),('PHOTO',PHOTO),('LOGOW',LOGOW),('LOGO',LOGO),('QRSRC',QR)]: h=h.replace(a,b)
+        return h
+    d=pathlib.Path('styles',k);d.mkdir(parents=True,exist_ok=True)
+    (d/'card-print.html').write_text(make('0.125in','#fff',''))
+    (d/'card-preview.html').write_text(make('0in','#d9dde2;padding:.4in;display:flex;flex-direction:column;gap:.35in;width:max-content','border-radius:.12in;box-shadow:0 .08in .25in rgba(0,0,0,.25)'))
