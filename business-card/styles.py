@@ -4,6 +4,7 @@ QR=f"data:image/svg+xml;base64,{b64('qr.svg')}"
 LOGO=f"data:image/png;base64,{b64('logo.png')}"
 LOGOW=f"data:image/png;base64,{b64('logo-white.png')}"
 LOGOC=f"data:image/png;base64,{b64('logo-cream.png')}"
+TEX=f"data:image/png;base64,{b64('cream-texture.png')}"
 LOGOP=f"data:image/png;base64,{b64('logo-plum.png')}"
 PHOTO=f"data:image/png;base64,{b64('headshot-square.png')}"
 PHOTOR=f"data:image/png;base64,{b64('headshot.png')}"
@@ -282,7 +283,7 @@ extra='<div class="frame"></div>',blogo='LOGOW'),
 :root{--plum:#6B3A45;--deep:#45222B;--cream:#F7E6CF;--terra:#C8784A;--tan:#D9A877}
 .f{background:var(--cream)!important;color:var(--deep)}
 .f .strip{position:absolute;left:0;top:0;bottom:0;width:calc(1.22in + var(--b));background:#F1D8BA;border-right:1.2pt solid var(--plum)}
-.f .strip .pat{position:absolute;inset:0;opacity:.55}
+.f .strip .tex{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .f .circ{left:calc(.155in + var(--b));top:calc(.14in + var(--b));width:.9in;height:.9in;border:2.5pt solid var(--cream);box-shadow:0 0 0 1.2pt var(--plum)}
 .f .qr{position:absolute;left:.345in;top:1.18in;background:#fff;border:1pt solid var(--plum);border-radius:.04in;padding:.06in .06in .03in}
 .f .qr img{width:.38in;height:.38in}.f .qr span{color:var(--plum);font-size:2.8pt}
@@ -297,13 +298,7 @@ extra='<div class="frame"></div>',blogo='LOGOW'),
 .f .s{width:.43in;border-color:var(--tan)}.f .s svg{fill:var(--plum)}.f .s span{color:var(--deep)}
 .bk{background:var(--plum)!important;color:var(--cream)}
 .bk .sub{color:#E9CFB4}.bk .tag:before,.bk .tag:after{background:var(--tan)}
-''',front=f'''<div class="card f"><div class="strip"><svg class="pat" width="100%" height="100%"><defs><pattern id="pt" width="34" height="34" patternUnits="userSpaceOnUse">
-<path d="M3 11 L9 5 L15 11 V16 H3Z M7.5 16 V12.5 H10.5 V16" fill="none" stroke="#6B3A45" stroke-width="1.3" stroke-linejoin="round"/>
-<g transform="translate(19,19)" fill="none" stroke="#C8784A" stroke-width="1.3"><circle cx="3.5" cy="7" r="2.6"/><path d="M6 7 H14 M11 7 V9.5 M13.5 7 V9"/></g>
-<g transform="translate(20,2)" fill="#B0646F"><circle cx="2" cy="2.5" r="1.6"/><circle cx="9" cy="9.5" r="1.6"/><path d="M9.6 1.2 L10.8 2.1 L2 11 L0.8 10.1Z"/></g>
-<g transform="translate(2,21)" fill="#D9A877"><circle cx="3" cy="3" r="1.4"/><circle cx="9" cy="9" r="1.4"/></g>
-<path d="M26 31 l3 -3 l3 3" fill="none" stroke="#6B3A45" stroke-width="1.2" opacity=".6"/>
-</pattern></defs><rect width="100%" height="100%" fill="url(#pt)"/></svg></div><div class="circ"><img src="PHOTO"></div><div class="in">
+''',front=f'''<div class="card f"><div class="strip"><img class="tex" src="TEXIMG"></div><div class="circ"><img src="PHOTO"></div><div class="in">
 <img class="lg" src="LOGOP"><div class="tx"><div class="name">Arju Saini</div><div class="title">MORTGAGE ASSOCIATE</div><div class="rule"></div><div class="ct">{CONTACT}</div></div>
 {SVCS}<div class="qr"><img src="QRSRC"><span>SCAN TO SAVE</span></div></div></div>''',
 extra='',blogo='LOGOC'),
@@ -333,8 +328,8 @@ extra='<div class="frame"></div>',blogo='LOGOW'),
 for k,s in styles.items():
     def make(bleed,bodybg,mock):
         h=HEAD.replace('STYLE',s['css'])+s['front']+BACK.replace('EXTRA',s['extra']).replace('BLOGO',s['blogo'])+'</body></html>'
-        m={'LOGOC':LOGOC,'LOGOP':LOGOP,'BLEED':bleed,'BODYBG':bodybg,'MOCK':mock,'PHOTOR':PHOTOR,'PHOTO':PHOTO,'LOGOW':LOGOW,'LOGO':LOGO,'QRSRC':QR}
-        h=re.sub(r'\b(LOGOC|LOGOP|BLEED|BODYBG|MOCK|PHOTOR|PHOTO|LOGOW|LOGO|QRSRC)\b',lambda x:m[x.group(1)],h)
+        m={'TEXIMG':TEX,'LOGOC':LOGOC,'LOGOP':LOGOP,'BLEED':bleed,'BODYBG':bodybg,'MOCK':mock,'PHOTOR':PHOTOR,'PHOTO':PHOTO,'LOGOW':LOGOW,'LOGO':LOGO,'QRSRC':QR}
+        h=re.sub(r'\b(TEXIMG|LOGOC|LOGOP|BLEED|BODYBG|MOCK|PHOTOR|PHOTO|LOGOW|LOGO|QRSRC)\b',lambda x:m[x.group(1)],h)
         return h
     d=pathlib.Path('styles',k);d.mkdir(parents=True,exist_ok=True)
     (d/'card-print.html').write_text(make('0.125in','#fff',''))
