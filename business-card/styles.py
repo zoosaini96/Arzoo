@@ -3,6 +3,8 @@ b64=lambda p: base64.b64encode(pathlib.Path(p).read_bytes()).decode()
 QR=f"data:image/svg+xml;base64,{b64('qr.svg')}"
 LOGO=f"data:image/png;base64,{b64('logo.png')}"
 LOGOW=f"data:image/png;base64,{b64('logo-white.png')}"
+LOGOC=f"data:image/png;base64,{b64('logo-cream.png')}"
+LOGOP=f"data:image/png;base64,{b64('logo-plum.png')}"
 PHOTO=f"data:image/png;base64,{b64('headshot-square.png')}"
 PHOTOR=f"data:image/png;base64,{b64('headshot.png')}"
 src=open('build.py').read()
@@ -276,6 +278,35 @@ extra='<div class="frame"></div>',blogo='LOGOW'),
 <img class="lg" src="LOGOW"><div class="tx"><div class="name">Arju Saini</div><div class="title">MORTGAGE ASSOCIATE</div><div class="rule"></div><div class="ct">{CONTACT}</div></div>
 {SVCS}<div class="qr"><img src="QRSRC"><span>SCAN TO SAVE</span></div></div></div>''',
 extra='<div class="frame"></div>',blogo='LOGOW'),
+'plum-cream':dict(css='''
+:root{--plum:#6B3A45;--deep:#45222B;--cream:#F7E6CF;--terra:#C8784A;--tan:#D9A877}
+.f{background:var(--cream)!important;color:var(--deep)}
+.f .strip{position:absolute;left:0;top:0;bottom:0;width:calc(1.22in + var(--b));background:#F1D8BA;border-right:1.2pt solid var(--plum)}
+.f .strip .pat{position:absolute;inset:0;opacity:.55}
+.f .circ{left:calc(.155in + var(--b));top:calc(.14in + var(--b));width:.9in;height:.9in;border:2.5pt solid var(--cream);box-shadow:0 0 0 1.2pt var(--plum)}
+.f .qr{position:absolute;left:.345in;top:1.18in;background:#fff;border:1pt solid var(--plum);border-radius:.04in;padding:.06in .06in .03in}
+.f .qr img{width:.38in;height:.38in}.f .qr span{color:var(--plum);font-size:2.8pt}
+.f .tx{position:absolute;left:1.42in;top:.2in}
+.f .name{font-size:24pt;color:var(--plum)}
+.f .title{font-size:5.4pt;margin-top:.04in;color:var(--terra);letter-spacing:2.2pt}
+.f .rule{width:.36in;height:1.2pt;background:var(--plum);margin:.08in 0 .08in}
+.f .ct{font-size:6.1pt;display:flex;flex-direction:column;gap:.045in}
+.f .ic{background:var(--plum)}.f .ic svg{fill:var(--cream)}
+.f .lg{position:absolute;right:.18in;top:.15in;height:.25in}
+.f .svcs{position:absolute;left:1.36in;bottom:.13in}
+.f .s{width:.43in;border-color:var(--tan)}.f .s svg{fill:var(--plum)}.f .s span{color:var(--deep)}
+.bk{background:var(--plum)!important;color:var(--cream)}
+.bk .sub{color:#E9CFB4}.bk .tag:before,.bk .tag:after{background:var(--tan)}
+''',front=f'''<div class="card f"><div class="strip"><svg class="pat" width="100%" height="100%"><defs><pattern id="pt" width="34" height="34" patternUnits="userSpaceOnUse">
+<path d="M3 11 L9 5 L15 11 V16 H3Z M7.5 16 V12.5 H10.5 V16" fill="none" stroke="#6B3A45" stroke-width="1.3" stroke-linejoin="round"/>
+<g transform="translate(19,19)" fill="none" stroke="#C8784A" stroke-width="1.3"><circle cx="3.5" cy="7" r="2.6"/><path d="M6 7 H14 M11 7 V9.5 M13.5 7 V9"/></g>
+<g transform="translate(20,2)" fill="#B0646F"><circle cx="2" cy="2.5" r="1.6"/><circle cx="9" cy="9.5" r="1.6"/><path d="M9.6 1.2 L10.8 2.1 L2 11 L0.8 10.1Z"/></g>
+<g transform="translate(2,21)" fill="#D9A877"><circle cx="3" cy="3" r="1.4"/><circle cx="9" cy="9" r="1.4"/></g>
+<path d="M26 31 l3 -3 l3 3" fill="none" stroke="#6B3A45" stroke-width="1.2" opacity=".6"/>
+</pattern></defs><rect width="100%" height="100%" fill="url(#pt)"/></svg></div><div class="circ"><img src="PHOTO"></div><div class="in">
+<img class="lg" src="LOGOP"><div class="tx"><div class="name">Arju Saini</div><div class="title">MORTGAGE ASSOCIATE</div><div class="rule"></div><div class="ct">{CONTACT}</div></div>
+{SVCS}<div class="qr"><img src="QRSRC"><span>SCAN TO SAVE</span></div></div></div>''',
+extra='',blogo='LOGOC'),
 'black':dict(css='''
 .f{background:#0E0E0E!important;color:#fff}
 .f .pp{position:absolute;top:0;bottom:0;right:0;width:calc(1.25in + var(--b));overflow:hidden;background:#222}
@@ -302,8 +333,8 @@ extra='<div class="frame"></div>',blogo='LOGOW'),
 for k,s in styles.items():
     def make(bleed,bodybg,mock):
         h=HEAD.replace('STYLE',s['css'])+s['front']+BACK.replace('EXTRA',s['extra']).replace('BLOGO',s['blogo'])+'</body></html>'
-        m={'BLEED':bleed,'BODYBG':bodybg,'MOCK':mock,'PHOTOR':PHOTOR,'PHOTO':PHOTO,'LOGOW':LOGOW,'LOGO':LOGO,'QRSRC':QR}
-        h=re.sub(r'\b(BLEED|BODYBG|MOCK|PHOTOR|PHOTO|LOGOW|LOGO|QRSRC)\b',lambda x:m[x.group(1)],h)
+        m={'LOGOC':LOGOC,'LOGOP':LOGOP,'BLEED':bleed,'BODYBG':bodybg,'MOCK':mock,'PHOTOR':PHOTOR,'PHOTO':PHOTO,'LOGOW':LOGOW,'LOGO':LOGO,'QRSRC':QR}
+        h=re.sub(r'\b(LOGOC|LOGOP|BLEED|BODYBG|MOCK|PHOTOR|PHOTO|LOGOW|LOGO|QRSRC)\b',lambda x:m[x.group(1)],h)
         return h
     d=pathlib.Path('styles',k);d.mkdir(parents=True,exist_ok=True)
     (d/'card-print.html').write_text(make('0.125in','#fff',''))
