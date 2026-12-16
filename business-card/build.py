@@ -36,6 +36,8 @@ body{font-family:Montserrat,sans-serif;background:BODYBG;color:var(--navy)}
 .bmain{display:flex;flex-direction:column;align-items:center}
 .qr{display:flex;flex-direction:column;align-items:center}
 .fqr{position:absolute;right:calc(.1in + var(--b));bottom:calc(.1in + var(--b));background:#fff;border-radius:.05in;padding:.04in .04in .025in;display:flex;flex-direction:column;align-items:center;box-shadow:0 .01in .04in rgba(0,0,0,.25)}
+.flg{position:absolute;right:calc(.1in + var(--b));top:calc(.1in + var(--b));background:rgba(255,255,255,.92);border-radius:.05in;padding:.035in .04in;box-shadow:0 .01in .04in rgba(0,0,0,.2)}
+.flg img{height:.3in;display:block}
 .fqr img{width:.5in;height:.5in;display:block}
 .fqr span{font-size:3.2pt;font-weight:700;letter-spacing:.5pt;color:var(--navy);margin-top:.02in}
 .qr img{width:.8in;height:.8in;padding:.04in;border:1pt solid var(--blue);border-radius:.05in;box-sizing:content-box}
@@ -49,7 +51,7 @@ body{font-family:Montserrat,sans-serif;background:BODYBG;color:var(--navy)}
 .bot{position:absolute;left:0;right:0;bottom:0;height:calc(.05in + var(--b));background:var(--blue)}
 .top{position:absolute;left:0;right:0;top:0;height:calc(.05in + var(--b));background:var(--blue)}
 </style></head><body>
-<div class="card f"><div class="photo"><img src="PHOTO"></div><div class="edge"></div><div class="fqr"><img src="QRSRC"><span>SCAN TO SAVE</span></div><div class="in">
+<div class="card f"><div class="photo"><img src="PHOTO"></div><div class="edge"></div><div class="flg"><img src="LOGO"></div><div class="fqr"><img src="QRSRC"><span>SCAN TO SAVE</span></div><div class="in">
  <div class="name">Arju Saini</div>
  <div class="title">MORTGAGE ASSOCIATE</div>
  <div class="rule"></div>
