@@ -4,7 +4,7 @@ qr=f"data:image/svg+xml;base64,{b64('qr.svg')}"
 logo=f"data:image/png;base64,{b64('logo.png')}"
 photo=f"data:image/png;base64,{b64('headshot.png')}"
 tpl=r'''<!DOCTYPE html><html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Alex+Brush&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Sacramento&display=swap" rel="stylesheet">
 <style>
 :root{--b:BLEED;--blue:#3F8BBF;--navy:#1E3448;--gray:#6D6E71;--soft:#EAF3F9}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -17,7 +17,7 @@ body{font-family:Montserrat,sans-serif;background:BODYBG;color:var(--navy)}
 .photo img{position:absolute;height:125%;left:50%;top:-2%;transform:translateX(-47%)}
 .edge{position:absolute;top:0;bottom:0;right:calc(1.32in + var(--b) - .05in);width:.25in;background:var(--blue);clip-path:polygon(72% 0,100% 0,28% 100%,0 100%)}
 .f .in{padding:.12in .22in}
-.name{font-family:'Alex Brush',cursive;font-size:22pt;font-weight:400;line-height:1;margin-top:-.02in}
+.name{font-family:'Sacramento',cursive;font-size:22pt;font-weight:400;line-height:1;margin-top:-.02in}
 .title{font-size:6.3pt;font-weight:600;letter-spacing:2.2pt;color:var(--blue);margin-top:.03in}
 .rule{width:.42in;height:1.4pt;background:var(--blue);margin:.08in 0 .09in}
 .row{display:flex;align-items:center;gap:.08in;font-size:6.8pt;font-weight:500;margin-bottom:.045in}
