@@ -3,14 +3,15 @@ b64=lambda p: base64.b64encode(pathlib.Path(p).read_bytes()).decode()
 QR=f"data:image/svg+xml;base64,{b64('qr.svg')}"
 LOGO=f"data:image/png;base64,{b64('logo.png')}"
 LOGOW=f"data:image/png;base64,{b64('logo-white.png')}"
-PHOTO=f"data:image/png;base64,{b64('headshot.png')}"
+PHOTO=f"data:image/png;base64,{b64('headshot-square.png')}"
+PHOTOR=f"data:image/png;base64,{b64('headshot.png')}"
 src=open('build.py').read()
 PHONE=re.search(r'<svg viewBox="0 0 24 24"><path d="M6\.6.*?</svg>',src).group(0)
 MAIL=re.search(r'<svg viewBox="0 0 24 24"><path d="M20 4H4.*?</svg>',src).group(0)
 SVCS=re.search(r'<div class="svcs">.*?</div></div>(?=\n</div></div>)',src,re.S).group(0)
 
 HEAD='''<!DOCTYPE html><html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Alex+Brush&display=swap" rel="stylesheet">
 <style>
 :root{--b:BLEED;--blue:#3F8BBF;--navy:#1E3448;--gray:#6D6E71;--soft:#EAF3F9;--sky:#8EC3E6}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -19,8 +20,8 @@ body{font-family:Montserrat,sans-serif;background:BODYBG;color:var(--navy)}
 .card{width:calc(3.5in + 2*var(--b));height:calc(2in + 2*var(--b));position:relative;overflow:hidden;background:#fff;page-break-after:always;MOCK}
 .in{position:absolute;inset:var(--b)}
 .circ{position:absolute;border-radius:50%;overflow:hidden;background:var(--soft)}
-.circ img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;transform:scale(1.3);transform-origin:50% 25%}
-.name{font-weight:700;letter-spacing:-.2pt;line-height:1}
+.circ img{width:100%;height:100%;object-fit:cover;display:block}
+.name{font-family:'Alex Brush',cursive;font-weight:400;line-height:1}
 .title{font-weight:600;letter-spacing:2pt;color:var(--blue)}
 .row{display:flex;align-items:center;gap:.07in;font-weight:500}
 .ic{width:.15in;height:.15in;border-radius:50%;display:grid;place-items:center;flex:none}
@@ -51,7 +52,7 @@ styles={
 .f .ring{position:absolute;right:calc(.26in + var(--b));top:calc(.17in + var(--b));width:1.16in;height:1.16in;border-radius:50%;border:1.5pt solid var(--blue)}
 .f .circ{right:calc(.31in + var(--b));top:calc(.22in + var(--b));width:1.06in;height:1.06in}
 .f .lg{position:absolute;left:.2in;top:.16in;height:.27in}
-.f .name{position:absolute;left:.2in;top:.55in;font-size:16pt;color:#fff}
+.f .name{position:absolute;left:.18in;top:.47in;font-size:23pt;color:#fff}
 .f .title{position:absolute;left:.2in;top:.82in;font-size:5.8pt;color:var(--sky)}
 .f .rule{position:absolute;left:.2in;top:.97in;width:.4in;height:1.2pt;background:var(--blue)}
 .f .ct{position:absolute;left:.2in;top:1.07in;font-size:6.5pt;display:flex;flex-direction:column;gap:.045in}
@@ -71,7 +72,7 @@ extra='<div class="glow"></div>',blogo='LOGOW'),
 'modern':dict(css='''
 .f .circ{left:calc(.2in + var(--b));top:calc(.18in + var(--b));width:.95in;height:.95in;border:2.5pt solid #fff;box-shadow:0 0 0 1.2pt var(--blue)}
 .f .tx{position:absolute;left:1.3in;top:.22in}
-.f .name{font-size:16pt}
+.f .name{font-size:23pt;margin-top:-.06in}
 .f .title{font-size:5.6pt;margin-top:.06in}
 .f .rule{width:.4in;height:1.2pt;background:var(--blue);margin:.08in 0 .08in}
 .f .ct{font-size:6.4pt;display:flex;flex-direction:column;gap:.045in}
@@ -90,11 +91,34 @@ extra='<div class="glow"></div>',blogo='LOGOW'),
 <img class="lg" src="LOGO"><div class="tx"><div class="name">Arju Saini</div><div class="title">MORTGAGE ASSOCIATE</div><div class="rule"></div><div class="ct">{CONTACT}</div></div>
 {SVCS}<div class="qr"><img src="QRSRC"><span>SCAN TO SAVE</span></div></div></div>''',
 extra='<div class="frame"></div>',blogo='LOGO'),
+'black':dict(css='''
+.f{background:#0E0E0E!important;color:#fff}
+.f .pp{position:absolute;top:0;bottom:0;right:0;width:calc(1.25in + var(--b));overflow:hidden;background:#222}
+.f .pp img{position:absolute;height:125%;left:50%;top:-2%;transform:translateX(-47%);filter:saturate(.9)}
+.f .vl{position:absolute;top:0;bottom:0;right:calc(1.25in + var(--b) + .06in);width:1pt;background:var(--blue)}
+.f .lg{position:absolute;left:.2in;top:.15in;height:.25in}
+.f .name{position:absolute;left:.18in;top:.5in;font-size:21pt;color:#fff}
+.f .title{position:absolute;left:.2in;top:.84in;font-size:5.6pt;color:#bdbdbd;letter-spacing:2.4pt}
+.f .rule{position:absolute;left:.2in;top:.98in;width:.4in;height:1pt;background:var(--blue)}
+.f .ct{position:absolute;left:.2in;top:1.07in;font-size:6.4pt;display:flex;flex-direction:column;gap:.045in;color:#eee}
+.f .ic{border:.8pt solid #777}.f .ic svg{fill:#fff}
+.f .svcs{position:absolute;left:.12in;bottom:.1in}
+.f .s{border-color:#3a3a3a;width:.42in}.f .s svg{fill:#fff}.f .s span{color:#bdbdbd}
+.f .qr{position:absolute;left:1.56in;top:.13in;background:#fff;border-radius:.03in;padding:.06in .06in .03in}
+.f .qr img{width:.38in;height:.38in}.f .qr span{color:#111;font-size:2.8pt}
+.bk{background:#0E0E0E!important;color:#fff}
+.bk .sub{color:#bdbdbd}.bk .tag:before,.bk .tag:after{background:var(--blue)}
+.bk .frame{position:absolute;inset:calc(.12in + var(--b));border:.6pt solid #3a3a3a}
+''',front=f'''<div class="card f"><div class="pp"><img src="PHOTOR"></div><div class="vl"></div><div class="in">
+<img class="lg" src="LOGOW"><div class="name">Arju Saini</div><div class="title">MORTGAGE ASSOCIATE</div><div class="rule"></div>
+<div class="ct">{CONTACT}</div>{SVCS}<div class="qr"><img src="QRSRC"><span>SCAN TO SAVE</span></div></div></div>''',
+extra='<div class="frame"></div>',blogo='LOGOW'),
 }
 for k,s in styles.items():
     def make(bleed,bodybg,mock):
         h=HEAD.replace('STYLE',s['css'])+s['front']+BACK.replace('EXTRA',s['extra']).replace('BLOGO',s['blogo'])+'</body></html>'
-        for a,b in [('BLEED',bleed),('BODYBG',bodybg),('MOCK',mock),('PHOTO',PHOTO),('LOGOW',LOGOW),('LOGO',LOGO),('QRSRC',QR)]: h=h.replace(a,b)
+        m={'BLEED':bleed,'BODYBG':bodybg,'MOCK':mock,'PHOTOR':PHOTOR,'PHOTO':PHOTO,'LOGOW':LOGOW,'LOGO':LOGO,'QRSRC':QR}
+        h=re.sub(r'\b(BLEED|BODYBG|MOCK|PHOTOR|PHOTO|LOGOW|LOGO|QRSRC)\b',lambda x:m[x.group(1)],h)
         return h
     d=pathlib.Path('styles',k);d.mkdir(parents=True,exist_ok=True)
     (d/'card-print.html').write_text(make('0.125in','#fff',''))

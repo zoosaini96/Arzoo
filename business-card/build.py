@@ -4,7 +4,7 @@ qr=f"data:image/svg+xml;base64,{b64('qr.svg')}"
 logo=f"data:image/png;base64,{b64('logo.png')}"
 photo=f"data:image/png;base64,{b64('headshot.png')}"
 tpl=r'''<!DOCTYPE html><html><head><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Alex+Brush&display=swap" rel="stylesheet">
 <style>
 :root{--b:BLEED;--blue:#3F8BBF;--navy:#1E3448;--gray:#6D6E71;--soft:#EAF3F9}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -17,8 +17,8 @@ body{font-family:Montserrat,sans-serif;background:BODYBG;color:var(--navy)}
 .photo img{position:absolute;height:125%;left:50%;top:-2%;transform:translateX(-47%)}
 .edge{position:absolute;top:0;bottom:0;right:calc(1.32in + var(--b) - .05in);width:.25in;background:var(--blue);clip-path:polygon(72% 0,100% 0,28% 100%,0 100%)}
 .f .in{padding:.12in .22in}
-.name{font-size:17pt;font-weight:700;letter-spacing:-.2pt;line-height:1}
-.title{font-size:6.3pt;font-weight:600;letter-spacing:2.2pt;color:var(--blue);margin-top:.07in}
+.name{font-family:'Alex Brush',cursive;font-size:22pt;font-weight:400;line-height:1;margin-top:-.02in}
+.title{font-size:6.3pt;font-weight:600;letter-spacing:2.2pt;color:var(--blue);margin-top:.03in}
 .rule{width:.42in;height:1.4pt;background:var(--blue);margin:.08in 0 .09in}
 .row{display:flex;align-items:center;gap:.08in;font-size:6.8pt;font-weight:500;margin-bottom:.045in}
 .ic{width:.15in;height:.15in;border-radius:50%;background:var(--navy);display:grid;place-items:center;flex:none}
@@ -36,8 +36,8 @@ body{font-family:Montserrat,sans-serif;background:BODYBG;color:var(--navy)}
 .bmain{display:flex;flex-direction:column;align-items:center}
 .qr{display:flex;flex-direction:column;align-items:center}
 .fqr{position:absolute;right:calc(.1in + var(--b));bottom:calc(.1in + var(--b));background:#fff;border-radius:.05in;padding:.04in .04in .025in;display:flex;flex-direction:column;align-items:center;box-shadow:0 .01in .04in rgba(0,0,0,.25)}
-.lqr{position:absolute;left:1.52in;top:.12in;display:flex;flex-direction:column;align-items:center}
-.lqr img{width:.46in;height:.46in;display:block}
+.lqr{position:absolute;left:1.6in;top:.12in;display:flex;flex-direction:column;align-items:center}
+.lqr img{width:.44in;height:.44in;display:block}
 .lqr span{font-size:3.2pt;font-weight:700;letter-spacing:.5pt;color:var(--navy);margin-top:.025in}
 .tlogo{height:.27in;display:block;margin-bottom:.07in}
 .flg{position:absolute;right:calc(.1in + var(--b));top:calc(.1in + var(--b));background:rgba(255,255,255,.92);border-radius:.05in;padding:.035in .04in;box-shadow:0 .01in .04in rgba(0,0,0,.2)}
@@ -72,6 +72,7 @@ body{font-family:Montserrat,sans-serif;background:BODYBG;color:var(--navy)}
 </div></div>
 </body></html>'''
 def make(bleed,bodybg,mock):
-    return tpl.replace('BLEED',bleed).replace('BODYBG',bodybg).replace('MOCK',mock).replace('PHOTO',photo).replace('LOGO',logo).replace('QRSRC',qr)
+    import re;m={'BLEED':bleed,'BODYBG':bodybg,'MOCK':mock,'PHOTO':photo,'LOGO':logo,'QRSRC':qr}
+    return re.sub(r'\b(BLEED|BODYBG|MOCK|PHOTO|LOGO|QRSRC)\b',lambda x:m[x.group(1)],tpl)
 pathlib.Path('card-print.html').write_text(make('0.125in','#fff',''))
 pathlib.Path('card-preview.html').write_text(make('0in','#d9dde2;padding:.4in;display:flex;flex-direction:column;gap:.35in;width:max-content','border-radius:.12in;box-shadow:0 .08in .25in rgba(0,0,0,.25)'))
