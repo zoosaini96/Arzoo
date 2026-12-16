@@ -16,16 +16,16 @@ body{font-family:Montserrat,sans-serif;background:BODYBG;color:var(--navy)}
 .photo{position:absolute;top:0;bottom:0;right:0;width:calc(1.32in + var(--b));background:var(--soft);clip-path:polygon(18% 0,100% 0,100% 100%,0 100%)}
 .photo img{position:absolute;height:125%;left:50%;top:-2%;transform:translateX(-47%)}
 .edge{position:absolute;top:0;bottom:0;right:calc(1.32in + var(--b) - .05in);width:.25in;background:var(--blue);clip-path:polygon(72% 0,100% 0,28% 100%,0 100%)}
-.f .in{padding:.2in .22in}
-.name{font-size:18.5pt;font-weight:700;letter-spacing:-.2pt;line-height:1}
+.f .in{padding:.12in .22in}
+.name{font-size:17pt;font-weight:700;letter-spacing:-.2pt;line-height:1}
 .title{font-size:6.3pt;font-weight:600;letter-spacing:2.2pt;color:var(--blue);margin-top:.07in}
-.rule{width:.42in;height:1.4pt;background:var(--blue);margin:.11in 0 .12in}
-.row{display:flex;align-items:center;gap:.08in;font-size:6.8pt;font-weight:500;margin-bottom:.06in}
+.rule{width:.42in;height:1.4pt;background:var(--blue);margin:.08in 0 .09in}
+.row{display:flex;align-items:center;gap:.08in;font-size:6.8pt;font-weight:500;margin-bottom:.045in}
 .ic{width:.15in;height:.15in;border-radius:50%;background:var(--navy);display:grid;place-items:center;flex:none}
 .ic svg{width:.08in;height:.08in;fill:#fff}
 .svc{margin-top:.1in;font-size:4.6pt;font-weight:600;letter-spacing:.7pt;color:var(--gray)}
 .svc b{color:var(--blue);margin:0 .03in}
-.svcs{position:absolute;left:.15in;bottom:.17in;display:flex}
+.svcs{position:absolute;left:.15in;bottom:.11in;display:flex}
 .s{width:.43in;display:flex;flex-direction:column;align-items:center;text-align:center;border-left:.6pt solid #cfd8e0}
 .s:first-child{border-left:0}
 .s svg{width:.17in;height:.17in;fill:var(--navy)}
@@ -36,6 +36,7 @@ body{font-family:Montserrat,sans-serif;background:BODYBG;color:var(--navy)}
 .bmain{display:flex;flex-direction:column;align-items:center}
 .qr{display:flex;flex-direction:column;align-items:center}
 .fqr{position:absolute;right:calc(.1in + var(--b));bottom:calc(.1in + var(--b));background:#fff;border-radius:.05in;padding:.04in .04in .025in;display:flex;flex-direction:column;align-items:center;box-shadow:0 .01in .04in rgba(0,0,0,.25)}
+.tlogo{height:.27in;display:block;margin-bottom:.07in}
 .flg{position:absolute;right:calc(.1in + var(--b));top:calc(.1in + var(--b));background:rgba(255,255,255,.92);border-radius:.05in;padding:.035in .04in;box-shadow:0 .01in .04in rgba(0,0,0,.2)}
 .flg img{height:.3in;display:block}
 .fqr img{width:.5in;height:.5in;display:block}
@@ -51,7 +52,8 @@ body{font-family:Montserrat,sans-serif;background:BODYBG;color:var(--navy)}
 .bot{position:absolute;left:0;right:0;bottom:0;height:calc(.05in + var(--b));background:var(--blue)}
 .top{position:absolute;left:0;right:0;top:0;height:calc(.05in + var(--b));background:var(--blue)}
 </style></head><body>
-<div class="card f"><div class="photo"><img src="PHOTO"></div><div class="edge"></div><div class="flg"><img src="LOGO"></div><div class="fqr"><img src="QRSRC"><span>SCAN TO SAVE</span></div><div class="in">
+<div class="card f"><div class="photo"><img src="PHOTO"></div><div class="edge"></div><div class="fqr"><img src="QRSRC"><span>SCAN TO SAVE</span></div><div class="in">
+ <img class="tlogo" src="LOGO">
  <div class="name">Arju Saini</div>
  <div class="title">MORTGAGE ASSOCIATE</div>
  <div class="rule"></div>
