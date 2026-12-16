@@ -304,6 +304,30 @@ extra='<div class="frame"></div>',blogo='LOGOW'),
 <img class="lg" src="LOGON"><div class="tx"><div class="name">Arju Saini</div><div class="title">MORTGAGE ASSOCIATE</div><div class="rule"></div><div class="ct">{CONTACT}</div></div>
 {SVCS}<div class="qr"><img src="QRSRC"><span>SCAN TO SAVE</span></div></div></div>''',
 extra='<div class="frame"></div>',blogo='LOGON'),
+'maroon-cream':dict(css='''
+.f .rule{background:#6B3A45!important}.bk .tag:before,.bk .tag:after{background:#D9A877!important}.f .qr img{background:#fff}
+.f{background:#F7E6CF!important;color:#6B3A45}
+.f .circ{left:calc(.2in + var(--b));top:calc(.18in + var(--b));width:.95in;height:.95in;border:2.5pt solid #F7E6CF;box-shadow:0 0 0 1.2pt #6B3A45}
+.f .tx{position:absolute;left:1.3in;top:.22in}
+.f .name{font-size:23pt;margin-top:-.06in}
+.f .title{font-size:5.6pt;margin-top:.06in;color:#8A5A62}
+.f .rule{width:.4in;height:1.2pt;background:var(--blue);margin:.08in 0 .08in}
+.f .ct{font-size:6.4pt;display:flex;flex-direction:column;gap:.045in}
+.f .ic{border:.8pt solid #6B3A45}.f .ic svg{fill:#6B3A45}.f .ct{color:#6B3A45}
+.f .lg{position:absolute;right:.18in;top:.16in;height:.26in}
+.f .band{position:absolute;left:0;right:0;bottom:0;height:calc(.6in + var(--b));background:#F0D9BC;border-top:1.2pt solid #6B3A45}
+.f .svcs{position:absolute;left:.22in;bottom:.12in}
+.f .s{width:.5in;border-color:#D9B994}.f .s svg{fill:#6B3A45}.f .s span{color:#6B3A45}
+.f .qr{position:absolute;right:.2in;bottom:.07in}
+.f .qr img{width:.38in;height:.38in;background:#fff;padding:.02in;box-sizing:content-box;border-radius:.03in}
+.f .qr span{color:#6B3A45}
+.bk{background:#6B3A45!important;color:#F7E6CF}
+.bk .sub{color:#E9CFB4}
+.bk .frame{position:absolute;inset:calc(.12in + var(--b));border:.8pt solid #F7E6CF;border-radius:.06in;opacity:.45}
+''',front=f'''<div class="card f"><div class="band"></div><div class="circ"><img src="PHOTO"></div><div class="in">
+<img class="lg" src="LOGOP"><div class="tx"><div class="name">Arju Saini</div><div class="title">MORTGAGE ASSOCIATE</div><div class="rule"></div><div class="ct">{CONTACT}</div></div>
+{SVCS}<div class="qr"><img src="QRSRC"><span>SCAN TO SAVE</span></div></div></div>''',
+extra='<div class="frame"></div>',blogo='LOGOC'),
 'plum-cream':dict(css='''
 :root{--plum:#6B3A45;--deep:#45222B;--cream:#F7E6CF;--terra:#C8784A;--tan:#D9A877}
 .f{background:var(--cream)!important;color:var(--deep)}
