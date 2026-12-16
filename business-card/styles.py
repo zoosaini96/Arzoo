@@ -91,6 +91,144 @@ extra='<div class="glow"></div>',blogo='LOGOW'),
 <img class="lg" src="LOGO"><div class="tx"><div class="name">Arju Saini</div><div class="title">MORTGAGE ASSOCIATE</div><div class="rule"></div><div class="ct">{CONTACT}</div></div>
 {SVCS}<div class="qr"><img src="QRSRC"><span>SCAN TO SAVE</span></div></div></div>''',
 extra='<div class="frame"></div>',blogo='LOGO'),
+'white-blue':dict(css='''
+:root{--blue:#3F8BBF;--navy:#1E3448;--soft:#EAF3F9}
+.f .circ{left:calc(.2in + var(--b));top:calc(.18in + var(--b));width:.95in;height:.95in;border:2.5pt solid #fff;box-shadow:0 0 0 1.2pt var(--blue)}
+.f .tx{position:absolute;left:1.3in;top:.22in}
+.f .name{font-size:23pt;margin-top:-.06in}
+.f .title{font-size:5.6pt;margin-top:.06in}
+.f .rule{width:.4in;height:1.2pt;background:var(--blue);margin:.08in 0 .08in}
+.f .ct{font-size:6.4pt;display:flex;flex-direction:column;gap:.045in}
+.f .ic{background:var(--navy)}.f .ic svg{fill:#fff}
+.f .lg{position:absolute;right:.18in;top:.16in;height:.26in}
+.f .band{position:absolute;left:0;right:0;bottom:0;height:calc(.6in + var(--b));background:var(--soft);border-top:1.2pt solid var(--blue)}
+.f .svcs{position:absolute;left:.22in;bottom:.12in}
+.f .s{width:.5in}.f .s svg{fill:var(--blue)}.f .s span{color:var(--navy)}.f .title{color:var(--blue)}
+.f .qr{position:absolute;right:.2in;bottom:.07in}
+.f .qr img{width:.38in;height:.38in;background:#fff;padding:.02in;box-sizing:content-box;border-radius:.03in}
+.f .qr span{color:var(--navy)}
+.bk{background:#fff!important}
+.bk .sub{color:var(--gray)}
+.bk .frame{position:absolute;inset:calc(.12in + var(--b));border:.8pt solid var(--blue);border-radius:.06in;opacity:.6}
+''',front=f'''<div class="card f"><div class="band"></div><div class="circ"><img src="PHOTO"></div><div class="in">
+<img class="lg" src="LOGO"><div class="tx"><div class="name">Arju Saini</div><div class="title">MORTGAGE ASSOCIATE</div><div class="rule"></div><div class="ct">{CONTACT}</div></div>
+{SVCS}<div class="qr"><img src="QRSRC"><span>SCAN TO SAVE</span></div></div></div>''',
+extra='<div class="frame"></div>',blogo='LOGO'),
+'white-black-gold':dict(css='''
+:root{--blue:#B08D4A;--navy:#141414;--soft:#F6F2E9}
+.f .circ{left:calc(.2in + var(--b));top:calc(.18in + var(--b));width:.95in;height:.95in;border:2.5pt solid #fff;box-shadow:0 0 0 1.2pt var(--blue)}
+.f .tx{position:absolute;left:1.3in;top:.22in}
+.f .name{font-size:23pt;margin-top:-.06in}
+.f .title{font-size:5.6pt;margin-top:.06in}
+.f .rule{width:.4in;height:1.2pt;background:var(--blue);margin:.08in 0 .08in}
+.f .ct{font-size:6.4pt;display:flex;flex-direction:column;gap:.045in}
+.f .ic{background:var(--navy)}.f .ic svg{fill:#fff}
+.f .lg{position:absolute;right:.18in;top:.16in;height:.26in}
+.f .band{position:absolute;left:0;right:0;bottom:0;height:calc(.6in + var(--b));background:var(--soft);border-top:1.2pt solid var(--blue)}
+.f .svcs{position:absolute;left:.22in;bottom:.12in}
+.f .s{width:.5in}.f .s svg{fill:var(--blue)}.f .s span{color:var(--navy)}.f .title{color:var(--blue)}
+.f .qr{position:absolute;right:.2in;bottom:.07in}
+.f .qr img{width:.38in;height:.38in;background:#fff;padding:.02in;box-sizing:content-box;border-radius:.03in}
+.f .qr span{color:var(--navy)}
+.bk{background:#fff!important}
+.bk .sub{color:var(--gray)}
+.bk .frame{position:absolute;inset:calc(.12in + var(--b));border:.8pt solid var(--blue);border-radius:.06in;opacity:.6}
+''',front=f'''<div class="card f"><div class="band"></div><div class="circ"><img src="PHOTO"></div><div class="in">
+<img class="lg" src="LOGO"><div class="tx"><div class="name">Arju Saini</div><div class="title">MORTGAGE ASSOCIATE</div><div class="rule"></div><div class="ct">{CONTACT}</div></div>
+{SVCS}<div class="qr"><img src="QRSRC"><span>SCAN TO SAVE</span></div></div></div>''',
+extra='<div class="frame"></div>',blogo='LOGO'),
+'white-burgundy':dict(css='''
+:root{--blue:#8E2C48;--navy:#3B1220;--soft:#F8EEF1}
+.f .circ{left:calc(.2in + var(--b));top:calc(.18in + var(--b));width:.95in;height:.95in;border:2.5pt solid #fff;box-shadow:0 0 0 1.2pt var(--blue)}
+.f .tx{position:absolute;left:1.3in;top:.22in}
+.f .name{font-size:23pt;margin-top:-.06in}
+.f .title{font-size:5.6pt;margin-top:.06in}
+.f .rule{width:.4in;height:1.2pt;background:var(--blue);margin:.08in 0 .08in}
+.f .ct{font-size:6.4pt;display:flex;flex-direction:column;gap:.045in}
+.f .ic{background:var(--navy)}.f .ic svg{fill:#fff}
+.f .lg{position:absolute;right:.18in;top:.16in;height:.26in}
+.f .band{position:absolute;left:0;right:0;bottom:0;height:calc(.6in + var(--b));background:var(--soft);border-top:1.2pt solid var(--blue)}
+.f .svcs{position:absolute;left:.22in;bottom:.12in}
+.f .s{width:.5in}.f .s svg{fill:var(--blue)}.f .s span{color:var(--navy)}.f .title{color:var(--blue)}
+.f .qr{position:absolute;right:.2in;bottom:.07in}
+.f .qr img{width:.38in;height:.38in;background:#fff;padding:.02in;box-sizing:content-box;border-radius:.03in}
+.f .qr span{color:var(--navy)}
+.bk{background:#fff!important}
+.bk .sub{color:var(--gray)}
+.bk .frame{position:absolute;inset:calc(.12in + var(--b));border:.8pt solid var(--blue);border-radius:.06in;opacity:.6}
+''',front=f'''<div class="card f"><div class="band"></div><div class="circ"><img src="PHOTO"></div><div class="in">
+<img class="lg" src="LOGO"><div class="tx"><div class="name">Arju Saini</div><div class="title">MORTGAGE ASSOCIATE</div><div class="rule"></div><div class="ct">{CONTACT}</div></div>
+{SVCS}<div class="qr"><img src="QRSRC"><span>SCAN TO SAVE</span></div></div></div>''',
+extra='<div class="frame"></div>',blogo='LOGO'),
+'white-emerald':dict(css='''
+:root{--blue:#1F7A5C;--navy:#12352A;--soft:#EAF4EF}
+.f .circ{left:calc(.2in + var(--b));top:calc(.18in + var(--b));width:.95in;height:.95in;border:2.5pt solid #fff;box-shadow:0 0 0 1.2pt var(--blue)}
+.f .tx{position:absolute;left:1.3in;top:.22in}
+.f .name{font-size:23pt;margin-top:-.06in}
+.f .title{font-size:5.6pt;margin-top:.06in}
+.f .rule{width:.4in;height:1.2pt;background:var(--blue);margin:.08in 0 .08in}
+.f .ct{font-size:6.4pt;display:flex;flex-direction:column;gap:.045in}
+.f .ic{background:var(--navy)}.f .ic svg{fill:#fff}
+.f .lg{position:absolute;right:.18in;top:.16in;height:.26in}
+.f .band{position:absolute;left:0;right:0;bottom:0;height:calc(.6in + var(--b));background:var(--soft);border-top:1.2pt solid var(--blue)}
+.f .svcs{position:absolute;left:.22in;bottom:.12in}
+.f .s{width:.5in}.f .s svg{fill:var(--blue)}.f .s span{color:var(--navy)}.f .title{color:var(--blue)}
+.f .qr{position:absolute;right:.2in;bottom:.07in}
+.f .qr img{width:.38in;height:.38in;background:#fff;padding:.02in;box-sizing:content-box;border-radius:.03in}
+.f .qr span{color:var(--navy)}
+.bk{background:#fff!important}
+.bk .sub{color:var(--gray)}
+.bk .frame{position:absolute;inset:calc(.12in + var(--b));border:.8pt solid var(--blue);border-radius:.06in;opacity:.6}
+''',front=f'''<div class="card f"><div class="band"></div><div class="circ"><img src="PHOTO"></div><div class="in">
+<img class="lg" src="LOGO"><div class="tx"><div class="name">Arju Saini</div><div class="title">MORTGAGE ASSOCIATE</div><div class="rule"></div><div class="ct">{CONTACT}</div></div>
+{SVCS}<div class="qr"><img src="QRSRC"><span>SCAN TO SAVE</span></div></div></div>''',
+extra='<div class="frame"></div>',blogo='LOGO'),
+'white-rose-gold':dict(css='''
+:root{--blue:#B76E79;--navy:#2B2B2B;--soft:#F9F0F0}
+.f .circ{left:calc(.2in + var(--b));top:calc(.18in + var(--b));width:.95in;height:.95in;border:2.5pt solid #fff;box-shadow:0 0 0 1.2pt var(--blue)}
+.f .tx{position:absolute;left:1.3in;top:.22in}
+.f .name{font-size:23pt;margin-top:-.06in}
+.f .title{font-size:5.6pt;margin-top:.06in}
+.f .rule{width:.4in;height:1.2pt;background:var(--blue);margin:.08in 0 .08in}
+.f .ct{font-size:6.4pt;display:flex;flex-direction:column;gap:.045in}
+.f .ic{background:var(--navy)}.f .ic svg{fill:#fff}
+.f .lg{position:absolute;right:.18in;top:.16in;height:.26in}
+.f .band{position:absolute;left:0;right:0;bottom:0;height:calc(.6in + var(--b));background:var(--soft);border-top:1.2pt solid var(--blue)}
+.f .svcs{position:absolute;left:.22in;bottom:.12in}
+.f .s{width:.5in}.f .s svg{fill:var(--blue)}.f .s span{color:var(--navy)}.f .title{color:var(--blue)}
+.f .qr{position:absolute;right:.2in;bottom:.07in}
+.f .qr img{width:.38in;height:.38in;background:#fff;padding:.02in;box-sizing:content-box;border-radius:.03in}
+.f .qr span{color:var(--navy)}
+.bk{background:#fff!important}
+.bk .sub{color:var(--gray)}
+.bk .frame{position:absolute;inset:calc(.12in + var(--b));border:.8pt solid var(--blue);border-radius:.06in;opacity:.6}
+''',front=f'''<div class="card f"><div class="band"></div><div class="circ"><img src="PHOTO"></div><div class="in">
+<img class="lg" src="LOGO"><div class="tx"><div class="name">Arju Saini</div><div class="title">MORTGAGE ASSOCIATE</div><div class="rule"></div><div class="ct">{CONTACT}</div></div>
+{SVCS}<div class="qr"><img src="QRSRC"><span>SCAN TO SAVE</span></div></div></div>''',
+extra='<div class="frame"></div>',blogo='LOGO'),
+'white-royal-purple':dict(css='''
+:root{--blue:#5B3A8C;--navy:#2A1B45;--soft:#F1ECF7}
+.f .circ{left:calc(.2in + var(--b));top:calc(.18in + var(--b));width:.95in;height:.95in;border:2.5pt solid #fff;box-shadow:0 0 0 1.2pt var(--blue)}
+.f .tx{position:absolute;left:1.3in;top:.22in}
+.f .name{font-size:23pt;margin-top:-.06in}
+.f .title{font-size:5.6pt;margin-top:.06in}
+.f .rule{width:.4in;height:1.2pt;background:var(--blue);margin:.08in 0 .08in}
+.f .ct{font-size:6.4pt;display:flex;flex-direction:column;gap:.045in}
+.f .ic{background:var(--navy)}.f .ic svg{fill:#fff}
+.f .lg{position:absolute;right:.18in;top:.16in;height:.26in}
+.f .band{position:absolute;left:0;right:0;bottom:0;height:calc(.6in + var(--b));background:var(--soft);border-top:1.2pt solid var(--blue)}
+.f .svcs{position:absolute;left:.22in;bottom:.12in}
+.f .s{width:.5in}.f .s svg{fill:var(--blue)}.f .s span{color:var(--navy)}.f .title{color:var(--blue)}
+.f .qr{position:absolute;right:.2in;bottom:.07in}
+.f .qr img{width:.38in;height:.38in;background:#fff;padding:.02in;box-sizing:content-box;border-radius:.03in}
+.f .qr span{color:var(--navy)}
+.bk{background:#fff!important}
+.bk .sub{color:var(--gray)}
+.bk .frame{position:absolute;inset:calc(.12in + var(--b));border:.8pt solid var(--blue);border-radius:.06in;opacity:.6}
+''',front=f'''<div class="card f"><div class="band"></div><div class="circ"><img src="PHOTO"></div><div class="in">
+<img class="lg" src="LOGO"><div class="tx"><div class="name">Arju Saini</div><div class="title">MORTGAGE ASSOCIATE</div><div class="rule"></div><div class="ct">{CONTACT}</div></div>
+{SVCS}<div class="qr"><img src="QRSRC"><span>SCAN TO SAVE</span></div></div></div>''',
+extra='<div class="frame"></div>',blogo='LOGO'),
 'modern-black':dict(css='''
 .f{background:#0E0E0E!important;color:#fff}
 .f .circ{left:calc(.2in + var(--b));top:calc(.18in + var(--b));width:.95in;height:.95in;border:2.5pt solid #0E0E0E;box-shadow:0 0 0 1.2pt var(--blue)}
