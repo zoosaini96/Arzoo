@@ -103,11 +103,11 @@ extra='<div class="frame"></div>',blogo='LOGO'),
 .f .lg{position:absolute;right:.18in;top:.16in;height:.26in}
 .f .band{position:absolute;left:0;right:0;bottom:0;height:calc(.6in + var(--b));background:var(--soft);border-top:1.2pt solid var(--blue)}
 .f .svcs{position:absolute;left:.22in;bottom:.12in}
-.f .s{width:.5in}.f .s svg{fill:var(--blue)}.f .s span{color:var(--navy)}.f .title{color:var(--blue)}
+.f .s{width:.5in}.f .s svg{fill:var(--blue)}.f .s span{color:var(--navy)}.f .title{color:var(--navy)}.f .rule{background:var(--navy)!important}.f .s svg{fill:var(--navy)!important}.bk .tag:before,.bk .tag:after{background:var(--navy)}
 .f .qr{position:absolute;right:.2in;bottom:.07in}
 .f .qr img{width:.38in;height:.38in;background:#fff;padding:.02in;box-sizing:content-box;border-radius:.03in}
 .f .qr span{color:var(--navy)}
-.bk{background:#3F8BBF!important}
+.bk{background:var(--navy)!important}
 .bk .sub{color:var(--gray)}
 .bk .frame{position:absolute;inset:calc(.12in + var(--b));background:#DCEDF8;border-radius:.07in}
 ''',front=f'''<div class="card f"><div class="band"></div><div class="circ"><img src="PHOTO"></div><div class="in">
