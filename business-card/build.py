@@ -32,20 +32,24 @@ body{font-family:Montserrat,sans-serif;background:BODYBG;color:var(--navy)}
 .s span{margin-top:.03in;font-size:3.7pt;line-height:1.2;font-weight:700;letter-spacing:.2pt;color:var(--gray);min-height:.1in}
 .flogo{position:absolute;left:.22in;bottom:.2in;height:.4in}
 /* BACK */
-.bk .in{display:flex;align-items:center;justify-content:center;gap:.32in;padding-bottom:.2in}
+.bk .in{display:flex;align-items:center;justify-content:center;gap:.32in}
 .bmain{display:flex;flex-direction:column;align-items:center}
 .qr{display:flex;flex-direction:column;align-items:center}
+.fqr{position:absolute;right:calc(.1in + var(--b));bottom:calc(.1in + var(--b));background:#fff;border-radius:.05in;padding:.04in .04in .025in;display:flex;flex-direction:column;align-items:center;box-shadow:0 .01in .04in rgba(0,0,0,.25)}
+.fqr img{width:.5in;height:.5in;display:block}
+.fqr span{font-size:3.2pt;font-weight:700;letter-spacing:.5pt;color:var(--navy);margin-top:.02in}
 .qr img{width:.8in;height:.8in;padding:.04in;border:1pt solid var(--blue);border-radius:.05in;box-sizing:content-box}
 .qr span{font-size:4.3pt;font-weight:600;letter-spacing:1pt;color:var(--gray);margin-top:.05in}
-.blogo{height:.72in}
-.tag{margin-top:.1in;font-size:6pt;font-weight:700;letter-spacing:1.8pt;display:flex;align-items:center;gap:.08in}
-.tag:before,.tag:after{content:"";width:.16in;height:1pt;background:var(--blue)}
+.blogo{height:.9in}
+.tag{margin-top:.12in;font-size:7pt;font-weight:700;letter-spacing:2.4pt;display:flex;align-items:center;gap:.08in}
+.tag:before,.tag:after{content:"";width:.28in;height:1pt;background:var(--blue)}
 .sub{font-size:5pt;letter-spacing:1.6pt;color:var(--gray);margin-top:.03in;font-weight:500}
 .band{position:absolute;left:0;right:0;bottom:0;height:calc(.24in + var(--b));background:var(--navy);color:#fff;font-size:6.4pt;font-weight:500;letter-spacing:.6pt;display:flex;align-items:flex-start;justify-content:center;gap:.16in;padding-top:.07in}
 .band i{color:var(--blue);font-style:normal}
+.bot{position:absolute;left:0;right:0;bottom:0;height:calc(.05in + var(--b));background:var(--blue)}
 .top{position:absolute;left:0;right:0;top:0;height:calc(.05in + var(--b));background:var(--blue)}
 </style></head><body>
-<div class="card f"><div class="photo"><img src="PHOTO"></div><div class="edge"></div><div class="in">
+<div class="card f"><div class="photo"><img src="PHOTO"></div><div class="edge"></div><div class="fqr"><img src="QRSRC"><span>SCAN TO SAVE</span></div><div class="in">
  <div class="name">Arju Saini</div>
  <div class="title">MORTGAGE ASSOCIATE</div>
  <div class="rule"></div>
@@ -53,12 +57,11 @@ body{font-family:Montserrat,sans-serif;background:BODYBG;color:var(--navy)}
  <div class="row"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/></svg></span>mortgageswithsaini@gmail.com</div>
  <div class="svcs"><div class="s"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>PURCHASE</span></div><div class="s"><svg viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0 0 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 0 0 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg><span>REFINANCE</span></div><div class="s"><svg viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg><span>HOME<br>EQUITY</span></div><div class="s"><svg viewBox="0 0 24 24"><path d="M17 11V3H7v4H3v14h8v-4h2v4h8V11h-4zM7 19H5v-2h2v2zm0-4H5v-2h2v2zm0-4H5V9h2v2zm4 4H9v-2h2v2zm0-4H9V9h2v2zm0-4H9V5h2v2zm4 8h-2v-2h2v2zm0-4h-2V9h2v2zm0-4h-2V5h2v2zm4 12h-2v-2h2v2zm0-4h-2v-2h2v2z"/></svg><span>INVESTMENT<br>PROPERTIES</span></div></div>
 </div></div>
-<div class="card bk"><div class="top"></div><div class="in">
+<div class="card bk"><div class="top"></div><div class="bot"></div><div class="in">
  <div class="bmain"><img class="blogo" src="LOGO">
  <div class="tag">STRONGER TOGETHER</div>
  <div class="sub">FOR YOUR FINANCIAL FUTURE</div></div>
- <div class="qr"><img src="QRSRC"><span>SCAN TO SAVE CONTACT</span></div>
-</div><div class="band"><span><i>T</i>&nbsp; 587-966-4725</span><span><i>E</i>&nbsp; mortgageswithsaini@gmail.com</span></div></div>
+</div></div>
 </body></html>'''
 def make(bleed,bodybg,mock):
     return tpl.replace('BLEED',bleed).replace('BODYBG',bodybg).replace('MOCK',mock).replace('PHOTO',photo).replace('LOGO',logo).replace('QRSRC',qr)
