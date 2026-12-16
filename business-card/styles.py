@@ -252,6 +252,30 @@ extra='<div class="frame"></div>',blogo='LOGO'),
 <img class="lg" src="LOGOW"><div class="tx"><div class="name">Arju Saini</div><div class="title">MORTGAGE ASSOCIATE</div><div class="rule"></div><div class="ct">{CONTACT}</div></div>
 {SVCS}<div class="qr"><img src="QRSRC"><span>SCAN TO SAVE</span></div></div></div>''',
 extra='<div class="frame"></div>',blogo='LOGOW'),
+'navy-modern':dict(css='''
+.f .rule{background:#fff!important}.bk .tag:before,.bk .tag:after{background:#fff!important}.f .qr img{background:#fff}
+.f{background:#1E3448!important;color:#fff}
+.f .circ{left:calc(.2in + var(--b));top:calc(.18in + var(--b));width:.95in;height:.95in;border:2.5pt solid #1E3448;box-shadow:0 0 0 1.2pt #fff}
+.f .tx{position:absolute;left:1.3in;top:.22in}
+.f .name{font-size:23pt;margin-top:-.06in}
+.f .title{font-size:5.6pt;margin-top:.06in;color:#D3DCE5}
+.f .rule{width:.4in;height:1.2pt;background:var(--blue);margin:.08in 0 .08in}
+.f .ct{font-size:6.4pt;display:flex;flex-direction:column;gap:.045in}
+.f .ic{border:.8pt solid #C9D4DE}.f .ic svg{fill:#fff}.f .ct{color:#eee}
+.f .lg{position:absolute;right:.18in;top:.16in;height:.26in}
+.f .band{position:absolute;left:0;right:0;bottom:0;height:calc(.6in + var(--b));background:#172A3B;border-top:1.2pt solid rgba(255,255,255,.55)}
+.f .svcs{position:absolute;left:.22in;bottom:.12in}
+.f .s{width:.5in;border-color:#3E5670}.f .s svg{fill:#fff}.f .s span{color:#D3DCE5}
+.f .qr{position:absolute;right:.2in;bottom:.07in}
+.f .qr img{width:.38in;height:.38in;background:#fff;padding:.02in;box-sizing:content-box;border-radius:.03in}
+.f .qr span{color:#D3DCE5}
+.bk{background:#1E3448!important;color:#fff}
+.bk .sub{color:#D3DCE5}
+.bk .frame{position:absolute;inset:calc(.12in + var(--b));border:.8pt solid #fff;border-radius:.06in;opacity:.5}
+''',front=f'''<div class="card f"><div class="band"></div><div class="circ"><img src="PHOTO"></div><div class="in">
+<img class="lg" src="LOGOW"><div class="tx"><div class="name">Arju Saini</div><div class="title">MORTGAGE ASSOCIATE</div><div class="rule"></div><div class="ct">{CONTACT}</div></div>
+{SVCS}<div class="qr"><img src="QRSRC"><span>SCAN TO SAVE</span></div></div></div>''',
+extra='<div class="frame"></div>',blogo='LOGOW'),
 'black':dict(css='''
 .f{background:#0E0E0E!important;color:#fff}
 .f .pp{position:absolute;top:0;bottom:0;right:0;width:calc(1.25in + var(--b));overflow:hidden;background:#222}
