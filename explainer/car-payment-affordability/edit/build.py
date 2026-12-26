@@ -10,7 +10,6 @@ def I(w,s): return ImageFont.truetype(f"/usr/share/fonts/opentype/inter/Inter-{w
 BLUE,YEL,RED,WHITE,NAVY=(116,178,244),(255,221,74),(255,84,84),(255,255,255),(9,18,36)
 ROWS=[(60,255,174),(75,330,250),(100,455,400),(120,560,510),(150,710,680)]
 money=lambda k:f"${k},000"
-words=json.load(open(f"{S}/tts/w.json"))
 dur=lambda f:float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",f]))
 
 # ---------- timeline ----------
@@ -21,24 +20,15 @@ REV[0,0],REV[0,1],REV[0,2]=0.62,3.95,C1+3.45
 CAPS=[(0,2.35,"If you make *$60,000* a year"),(2.5,3.70,"you can get approved"),(3.70,C1,"for *$255,000*"),
       (C1,C1+2.0,"But with an #$800 car payment#"),(C1+2.0,C1+3.35,"you might only get approved"),(C1+3.35,C1+C2,"for #$174,000#")]
 LOSS=[(C1+4.2,C1+C2,81)]
-BR={1:("24945",0.5,"72",0.5),2:("6021",0.8,"52427",0.3),3:("6518",0.5,"35540",0.3),4:("33357",0.8,"74",0.5)}
-VO=[]; t=C1+C2+0.15
+# Scenarios 2-5: untouched stills from her own clips (natural pauses), numbers as text only
+HOLD={1:("c",2.10,1.20),2:("b",2.5667,1.20),3:("c",2.10,1.32),4:("b",2.5667,1.32)}
+VO=[]; t=C1+C2; ROWLEN=3.6
 for r in range(1,5):
-    a,b=f"s{r+1}a",f"s{r+1}b"; da,db=dur(f"{S}/tts/{a}.wav"),dur(f"{S}/tts/{b}.wav")
-    ta=t; tb=ta+da+0.12; end=tb+db+0.75
-    wa=words[a]; wb=words[b]
-    inc=[w for w in wa if "$" in w[0]]; amt=inc[1][1]; you=[w[1] for w in wa if w[0].strip()=="you"][1]
-    red=[w for w in wb if "$" in w[0]][0][1]; only=[w[1] for w in wb if "only" in w[0].lower()][0]
-    REV[r,0]=ta+inc[0][1]+.1; REV[r,1]=ta+amt+.1; REV[r,2]=tb+red+.05
-    CAPS+=[(ta,ta+you,f"If you make *{money(ROWS[r][0])}* a year"),(ta+you,ta+amt,"you can get approved"),(ta+amt,tb,f"for *{money(ROWS[r][1])}*"),
-           (tb,tb+only,"With the #car payment?#"),(tb+only,end,f"Only #{money(ROWS[r][2])}#")]
-    LOSS.append((tb+red+.75,end,ROWS[r][1]-ROWS[r][2]))
-    s0=ta-0.15 if r==1 else ta
-    SHOTS+=[("br",(BR[r][0],BR[r][1]),s0,tb-.05),("br",(BR[r][2],BR[r][3]),tb-.05,end)]
-    VO+=[(a,ta),(b,tb)]; t=end
-CTA=t+.1; VO.append(("cta",CTA)); TOTAL=CTA+5.0
-cw=words["cta"]; CM=CTA+[w[1] for w in cw if "omment" in w[0]][0]
-SHOTS.append(("br",("36136",0.3),t,TOTAL))
+    end=t+ROWLEN; REV[r,0],REV[r,1],REV[r,2]=t+.2,t+1.05,t+2.0
+    CAPS+=[(t,t+.95,f"*{money(ROWS[r][0])}* a year"),(t+.95,t+1.9,f"You can afford *{money(ROWS[r][1])}*"),(t+1.9,end,f"With car payment: #{money(ROWS[r][2])}#")]
+    LOSS.append((t+2.5,end,ROWS[r][1]-ROWS[r][2])); SHOTS.append(("hold",HOLD[r],t,end)); t=end
+CTA=t; CM=CTA+.15; TOTAL=CTA+3.8
+SHOTS.append(("hold",("c",5.4333,1.20),t,TOTAL))
 N=int(TOTAL*FPS)
 json.dump(dict(TOTAL=TOTAL,CTA=CTA,CM=CM,C1=C1,C2=C2,VO=VO,REV=[[*k,v] for k,v in REV.items()],SHOTS=[s[2] for s in SHOTS],LOSS=[l[0] for l in LOSS]),open(f"{OUT}/tl.json","w"))
 
@@ -83,14 +73,14 @@ def note():
     d.text((480,22),"Estimates only. Actual approval depends on your credit,",font=f,fill=WHITE,anchor="mm",stroke_width=3,stroke_fill=(0,0,0))
     d.text((480,58),"debts, down payment, rate and lender.",font=f,fill=WHITE,anchor="mm",stroke_width=3,stroke_fill=(0,0,0)); return im
 # ---------- table ----------
-TX,TY,TW,HH,RH=60,930,960,138,86
+TX,TY,TW,HH,RH=60,1130,960,126,76
 CX=[TX+160,TX+480,TX+800]; COLS=[BLUE,YEL,RED]
 def table_base():
     im=Image.new("RGBA",(W,H)); d=ImageDraw.Draw(im)
-    d.rounded_rectangle([TX,TY,TX+TW,TY+HH+RH*5+18],34,fill=NAVY+(205,),outline=(255,255,255,70),width=2)
+    d.rounded_rectangle([TX,TY,TX+TW,TY+HH+RH*5+14],34,fill=NAVY+(205,),outline=(255,255,255,70),width=2)
     for x in (TX+320,TX+640): d.rounded_rectangle([x-3,TY+22,x+3,TY+HH+RH*5],3,fill=WHITE)
-    d.text((CX[0],TY+72),"INCOME",font=B(80),fill=BLUE,anchor="mm"); d.text((CX[1],TY+72),"AFFORD",font=B(80),fill=YEL,anchor="mm")
-    d.text((CX[2],TY+52),"CAR PAYMENT",font=B(60),fill=RED,anchor="mm"); d.text((CX[2],TY+103),"$800/MONTH",font=B(44),fill=WHITE,anchor="mm")
+    d.text((CX[0],TY+68),"INCOME",font=B(80),fill=BLUE,anchor="mm"); d.text((CX[1],TY+68),"AFFORD",font=B(80),fill=YEL,anchor="mm")
+    d.text((CX[2],TY+48),"CAR PAYMENT",font=B(60),fill=RED,anchor="mm"); d.text((CX[2],TY+97),"$800/MONTH",font=B(44),fill=WHITE,anchor="mm")
     return im
 def table(L,t,A):
     L.alpha_composite(A["base"]); ov=Image.new("RGBA",(W,H)); d=ImageDraw.Draw(ov)
@@ -101,24 +91,23 @@ def table(L,t,A):
         for c in range(3):
             y=TY+HH+r*RH+RH/2; p=(t-REV[r,c])/.28
             if p>0:
-                s=1+.35*(1-eo((t-REV[r,c])/.4)); f=B(int(66*s))
+                s=1+.35*(1-eo((t-REV[r,c])/.4)); f=B(int(62*s))
                 col=WHITE if c<2 else (255,150,150)
                 if t-REV[r,c]<.7: col=COLS[c]
                 d.text((CX[c],y+4),money(ROWS[r][c]),font=f,fill=col,anchor="mm",stroke_width=2,stroke_fill=(0,0,0))
             if p<1:                      # cover bar peels away to the right
                 q=eo(p); x0=CX[c]-132; x1=CX[c]+132
-                if q<1: d.rounded_rectangle([x0+(x1-x0-8)*q,y-34,x1,y+34],8,fill=COLS[c] if c<2 else (196,22,34))
+                if q<1: d.rounded_rectangle([x0+(x1-x0-8)*q,y-30,x1,y+30],8,fill=COLS[c] if c<2 else (196,22,34))
     L.alpha_composite(ov)
 def assets():
     g=np.linspace(0,1,150)[:,None]*np.ones((1,W)); m=Image.fromarray((255*(1-g**1.3)).astype(np.uint8))
-    vg=Image.new("RGBA",(W,H),NAVY+(255,)); a=np.zeros((H,W),np.uint8); a[:320]=(np.linspace(150,0,320)[:,None]).astype(np.uint8); a[1250:1560]=np.linspace(0,235,310)[:,None].astype(np.uint8); a[1560:]=235; vg.putalpha(Image.fromarray(a))
+    vg=Image.new("RGBA",(W,H),NAVY+(255,)); a=np.zeros((H,W),np.uint8); a[:320]=(np.linspace(150,0,320)[:,None]).astype(np.uint8); a[1450:1700]=np.linspace(0,235,250)[:,None].astype(np.uint8); a[1700:]=235; vg.putalpha(Image.fromarray(a))
     return dict(base=table_base(),caps=[caption(c[2]) for c in CAPS],head=header(),loss=[losschip(l[2]) for l in LOSS],com=comment(),note=note(),fade=m,vg=vg)
 TOPH=700; TOPY=265
 def frames(src,ss,n):
-    if src in "bc":
+    if src in ("b","c"):
         vf="zscale=t=linear:npl=203,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:param=0.4:desat=0:peak=5,zscale=t=bt709:m=bt709:r=tv,format=yuv420p,eq=saturation=0.80:contrast=1.03,fps=30,scale=1080:1920:flags=lanczos,unsharp=5:5:0.4"
         f,w,h=f"{S}/src/{src}.mov",1080,1920
-    else: vf=f"fps=30,scale=-2:{TOPH}:flags=lanczos,crop=1080:{TOPH},eq=contrast=1.05:saturation=1.1:gamma={1.5 if src=="74" else 1.1},unsharp=5:5:0.5"; f,w,h=f"{S}/dl/broll/{src}.mp4",1080,TOPH
     p=subprocess.Popen(["ffmpeg","-v","error","-ss",f"{ss:.3f}","-i",f,"-vf",vf,"-frames:v",str(n),"-f","rawvideo","-pix_fmt","rgb24","-"],stdout=subprocess.PIPE); last=None
     for _ in range(n):
         b=p.stdout.read(w*h*3)
@@ -130,32 +119,31 @@ def shot_at(n):
 def compose(im,k,t,A):
     kind,src,t0,t1=SHOTS[k]; u=(t-t0)/(t1-t0)
     if kind=="her":
-        z=1.25+.05*u if src=="b" else 1.32+.05*u; fx,fy=(468,770) if src=="b" else (462,735)   # face centre in source
+        z=1.16+.05*u if src=="b" else 1.22+.05*u; fx,fy=(468,770) if src=="b" else (462,735)   # face centre in source
         w,h=W/z,H/z; x=min(max(fx-540/z,0),W-w); y=min(max(fy-575/z,0),H-h)
         L=im.resize((W,H),Image.BICUBIC,box=(x,y,x+w,y+h)).convert("RGBA"); L.alpha_composite(A["vg"])
-    else:
-        z=1+.06*u; w,h=W/z,TOPH/z; im2=im.resize((W,TOPH),Image.BICUBIC,box=((W-w)/2,(TOPH-h)/2,(W+w)/2,(TOPH+h)/2))
-        bg=im.resize((27,48)).filter(ImageFilter.GaussianBlur(3)).resize((W,H),Image.BICUBIC); bg=Image.blend(bg,Image.new("RGB",(W,H),NAVY),.72)
-        m=Image.new("L",(W,TOPH),255); m.paste(A["fade"],(0,TOPH-150)); m.paste(A["fade"].transpose(Image.FLIP_TOP_BOTTOM).resize((W,60)),(0,0)); bg.paste(im2,(0,TOPY),m); L=bg.convert("RGBA")
-        if k>=2:
-            f=max(0,1-(t-t0)/.13)      # quick flash on the cut
-            if f>0: L=Image.blend(L,Image.new("RGBA",(W,H),(255,255,255,255)),f*.35)
+    elif kind=="hold":
+        z=src[2]+.06*eo(u); fx,fy=(468,770) if src[0]=="b" else (462,735)
+        w,h=W/z,H/z; x=min(max(fx-540/z,0),W-w); y=min(max(fy-575/z,0),H-h)
+        L=im.resize((W,H),Image.BICUBIC,box=(x,y,x+w,y+h)).convert("RGBA"); L.alpha_composite(A["vg"])
     put(L,A["head"],540,170,.9+.1*back(t/.35),1)
     table(L,t,A)
     for i,(a,b,_) in enumerate(CAPS):
-        if a<=t<b: put(L,A["caps"][i],540,862,.85+.15*back((t-a)/.18),eo((t-a)/.08))
+        if a<=t<b: put(L,A["caps"][i],540,1066,.85+.15*back((t-a)/.18),eo((t-a)/.08))
     for i,(a,b,_) in enumerate(LOSS):
-        if a<=t<b: put(L,A["loss"][i],540,1594,back((t-a)/.3))
-    if t>=CM: put(L,A["com"],540,845,back((t-CM)/.35)*(1+.02*np.sin((t-CM)*7)))
+        if a<=t<b: put(L,A["loss"][i],540,955,back((t-a)/.3))
+    if t>=CM: put(L,A["com"],540,1045,back((t-CM)/.35)*(1+.02*np.sin((t-CM)*7)))
     elif t>=CTA: 
-        put(L,A.setdefault("q",caption("Want to know *your number?*")),540,862,.85+.15*back((t-CTA)/.18))
-    if t>=CTA: put(L,A["note"],540,1594)
+        put(L,A.setdefault("q",caption("Want to know *your number?*")),540,1066,.85+.15*back((t-CTA)/.18))
+    if t>=CTA: put(L,A["note"],540,1700)
     d=ImageDraw.Draw(L); d.rectangle([0,0,int(W*t/TOTAL),10],fill=YEL)
     return L.convert("RGB")
 def seg(j):
-    k,n0,n1=j; A=assets(); _,src,t0,_=SHOTS[k]; ss=0 if isinstance(src,str) else src[1]; nm=src if isinstance(src,str) else src[0]
+    k,n0,n1=j; A=assets(); kind,src,t0,_=SHOTS[k]; ss=0 if isinstance(src,str) else src[1]; nm=src if isinstance(src,str) else src[0]
     e=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r","30","-i","-","-vf","scale=out_color_matrix=bt709:out_range=tv","-c:v","libx264","-threads","2","-crf","17","-preset","medium","-pix_fmt","yuv420p","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709",f"{OUT}/seg{k:02d}.mp4"],stdin=subprocess.PIPE)
-    for n,im in zip(range(n0,n1),frames(nm,ss,n1-n0)): e.stdin.write(compose(im,k,n/FPS,A).tobytes())
+    import itertools
+    it=itertools.repeat(next(frames(nm,ss,1))) if kind=="hold" else frames(nm,ss,n1-n0)
+    for n,im in zip(range(n0,n1),it): e.stdin.write(compose(im,k,n/FPS,A).tobytes())
     e.stdin.close(); assert e.wait()==0; return k
 def main():
     b={}
@@ -170,6 +158,6 @@ if __name__=="__main__":
     if len(sys.argv)>1:
         A=assets()
         for t in map(float,sys.argv[2:]):
-            k=shot_at(int(t*FPS)); _,src,t0,_=SHOTS[k]; ss=(0 if isinstance(src,str) else src[1])+t-t0; nm=src if isinstance(src,str) else src[0]
+            k=shot_at(int(t*FPS)); kind,src,t0,_=SHOTS[k]; ss=t-t0 if isinstance(src,str) else src[1]; nm=src if isinstance(src,str) else src[0]
             compose(next(frames(nm,ss,1)),k,t,A).resize((540,960)).save(f"{OUT}/still_{t:05.1f}.png")
     else: main()
