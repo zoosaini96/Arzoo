@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 S = sys.argv[1]; SRC, BR, OUT = f"{S}/src", f"{S}/dl/broll", f"{S}/out"
 os.makedirs(OUT, exist_ok=True)
 W, H, FPS = 1080, 1920, 30
-NAVY=(62,54,50); AMBER=(204,162,134); GREEN=(122,146,118); WHITE=(255,255,255); CORAL=(186,104,86); GREY=(168,158,150); PALE=(236,228,219); CREAM=(252,248,242); SUB=(134,122,113)
+NAVY=(30,78,150); ACC=(52,124,206); AMBER=(204,162,134); GREEN=(122,146,118); WHITE=(255,255,255); CORAL=(186,104,86); GREY=(168,158,150); PALE=(236,228,219); CREAM=(252,248,242); SUB=(98,126,164)
 F = functools.lru_cache(None)(lambda w, s: ImageFont.truetype(f"{S}/dl/fonts/DMSerifDisplay-Regular.ttf" if w=="Serif" else f"/usr/share/fonts/opentype/inter/Inter-{w}.otf", s))
 NAME, ROLE, PHONE = "Arju Saini", "Mortgage Advisor", "587-966-4725"
 
@@ -94,7 +94,7 @@ def caption(text):
     bw=int(max(tw(l) for l in lines))+88; im,d=new(bw,76*len(lines)+44); rr(d,[0,0,bw-1,im.height-1],30,fill=CREAM+(238,))
     for i,ln in enumerate(lines):
         x=(bw-tw(ln))/2
-        for w,h in ln: d.text((x,60+i*76),w,font=f,fill=CORAL if h else NAVY,anchor="lm"); x+=f.getlength(w+" ")
+        for w,h in ln: d.text((x,60+i*76),w,font=f,fill=ACC if h else NAVY,anchor="lm"); x+=f.getlength(w+" ")
     return shadowed(im,14,5,45)
 
 def panel(title,ph,pw=920):
@@ -111,17 +111,17 @@ def paste_on(im,c,cx,cy,s):
 
 def title_card(kicker,l1,l2):
     im,d=new(900,330); rr(d,[0,0,899,329],44,fill=CREAM+(246,)); d.text((450,66),kicker,font=F("Medium",34),fill=SUB,anchor="mm")
-    d.text((450,150),l1,font=F("Serif",88),fill=NAVY,anchor="mm"); d.text((450,248),l2,font=F("Serif",88),fill=CORAL,anchor="mm"); return im
+    d.text((450,150),l1,font=F("Serif",88),fill=NAVY,anchor="mm"); d.text((450,248),l2,font=F("Serif",88),fill=ACC,anchor="mm"); return im
 def protect(t):
     im,d=new(900,340); rr(d,[0,0,899,339],44,fill=CREAM+(246,)); s=eo((t-2.35)/.4)
     if s>.05: shield(d,200,170,112*s,GREEN); bank(d,200,162,54*s,CREAM)
-    d.text((370,130),"Protects the lender",font=F("Serif",54),fill=NAVY,anchor="lm"); d.text((372,212),"from financial loss",font=F("Medium",44),fill=CORAL,anchor="lm"); return im
+    d.text((370,130),"Protects the lender",font=F("Serif",54),fill=NAVY,anchor="lm"); d.text((372,212),"from financial loss",font=F("Medium",44),fill=ACC,anchor="lm"); return im
 def rows(title,items,t,icon):
     im,d=panel(title,130+104*len(items)+14)
     for i,(txt,ti) in enumerate(items):
         y=168+i*104; on=t>=ti
         if not on: d.ellipse([56,y-32,120,y+32],outline=PALE,width=5)
-        d.text((156,y),txt,font=F("Medium",46),fill=NAVY if on else (196,186,177),anchor="lm")
+        d.text((156,y),txt,font=F("Medium",46),fill=NAVY if on else (176,192,214),anchor="lm")
         pop(im,88,y,(t-ti)/.3,icon,36)
     return im
 def who(t):
@@ -148,7 +148,7 @@ def rates(t):
         y=128+i*132; p=eo((t-ti)/.7); d.text((60,y+22),lab,font=F("Medium",42),fill=NAVY,anchor="lm"); rr(d,[60,y+56,860,y+100],22,fill=PALE)
         if p>.08: rr(d,[60,y+56,60+800*fr*p,y+100],22,fill=col)
         tt=2.4 if i==0 else ti+.4
-        if t>=tt: d.text((860,y+22),tag,font=F("SemiBold",38),fill=col,anchor="rm")
+        if t>=tt: d.text((860,y+22),tag,font=F("SemiBold",38),fill=ACC,anchor="rm")
     d.text((460,408),"Illustration only. Actual rates vary.",font=F("Medium",28),fill=SUB,anchor="mm"); return im
 def noteq(t):
     im,d=new(940,400); s=[back((t-a)/.35) for a in (7.6,9.3,9.9)]
@@ -163,7 +163,7 @@ def noteq(t):
         line(cd,[(108,44),(62,126)],WHITE,13); paste_on(im,c,470,170,s[1])
     pilltext(im,470,352,"Not always",CORAL,(t-9.5)/.35,46); return im
 def lower_third(t,a):
-    im,d=new(620,180); rr(d,[0,0,619,179],40,fill=CREAM+(246,)); d.text((310,74),NAME,font=F("Serif",74),fill=NAVY,anchor="mm"); d.text((310,136),ROLE,font=F("Medium",38),fill=CORAL,anchor="mm"); return im
+    im,d=new(620,180); rr(d,[0,0,619,179],40,fill=CREAM+(246,)); d.text((310,74),NAME,font=F("Serif",74),fill=NAVY,anchor="mm"); d.text((310,136),ROLE,font=F("Medium",38),fill=ACC,anchor="mm"); return im
 def didyou():
     im,d=new(660,150); rr(d,[0,0,659,149],75,fill=CREAM+(246,)); d.text((330,74),"Did you know?",font=F("Serif",72),fill=NAVY,anchor="mm"); return im
 @functools.lru_cache(None)
@@ -232,7 +232,7 @@ def fullscreen(t):
     tx(520,"When a borrower",F("Serif",104),NAVY,4.95)
     if t>5.2: q=eo((t-5.2)/.5); ImageDraw.Draw(L).line([(540-70*q,630),(540+70*q,630)],fill=AMBER,width=5)
     for ti,y,big,small in ((6.35,790,"misses","their mortgage payments"),(8.3,1080,"can't repay","their mortgage")):
-        tx(y,big,F("Serif",120),CORAL,ti); tx(y+112,small,F("Medium",50),NAVY,ti+.15)
+        tx(y,big,F("Serif",120),ACC,ti); tx(y+112,small,F("Medium",50),NAVY,ti+.15)
     return L
 def endbg(): return fullbg()
 def endcard(t,bg):
@@ -240,7 +240,7 @@ def endcard(t,bg):
     def tx(y,s,f,c,a):
         im,dd=new(W,int(f.size*1.7)); dd.text((540,im.height/2),s,font=f,fill=c,anchor="mm"); q=eo((t-a)/.5); paste(L,im,540,y+24*(1-q),1,q)
     if t>.05: im,d=new(200,200); house(d,100,105,78,AMBER,CREAM); paste(L,im,540,520,1,eo(t/.5))
-    tx(740,NAME,F("Serif",150),NAVY,.2); tx(872,ROLE,F("Medium",56),CORAL,.4)
+    tx(740,NAME,F("Serif",150),NAVY,.2); tx(872,ROLE,F("Medium",56),ACC,.4)
     if t>.6: q=eo((t-.6)/.5); ImageDraw.Draw(L).line([(540-70*q,965),(540+70*q,965)],fill=AMBER,width=5)
     tx(1070,"Contact me",F("Medium",44),SUB,.7); tx(1165,PHONE,F("SemiBold",92),NAVY,.85); return L
 def frames(seg,only=None):

@@ -3,7 +3,7 @@
 Both videos are 1080x1920 (9:16), 30 fps, 61.1 s, H.264/AAC, -14 LUFS.
 
 - `mortgage-default-insurance-your-order.mp4`: clips in upload order, earlier blue and yellow style (also uses sound effects 1490 and 2364).
-- `mortgage-default-insurance-greeting-first.mp4`: chosen version. Opens with the greeting, soft cream style.
+- `mortgage-default-insurance-greeting-first.mp4`: chosen version. Opens with the greeting, soft cream style with blue text.
 
 ## Third-party media (Mixkit Free License, https://mixkit.co/license/)
 - Music: "Happy Home" (track 801)
