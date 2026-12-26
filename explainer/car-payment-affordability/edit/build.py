@@ -20,17 +20,24 @@ REV[0,0],REV[0,1],REV[0,2]=0.62,3.95,C1+3.45
 CAPS=[(0,2.35,"If you make *$60,000* a year"),(2.5,3.70,"you can get approved"),(3.70,C1,"for *$255,000*"),
       (C1,C1+2.0,"But with an #$800 car payment#"),(C1+2.0,C1+3.35,"you might only get approved"),(C1+3.35,C1+C2,"for #$174,000#")]
 LOSS=[(C1+4.2,C1+C2,81)]
-# Scenarios 2-5: untouched stills from her own clips (natural pauses), numbers as text only
-HOLD={1:("c",2.10,1.20),2:("b",2.5667,1.20),3:("c",2.10,1.32),4:("b",2.5667,1.32)}
-VO=[]; t=C1+C2; ROWLEN=3.6
+# Scenarios 2-5: her own clips repeat; the spoken $60k-scenario figures are cut out and the new
+# figure is shown on a full card in that gap. NUM lists the gaps, ready for her recorded numbers.
+AUD=[("b",0,C1,0),("c",0,C2,C1)]; NUM=[]; CARDS={}; t=C1+C2
+def talk(f,a,b):
+    global t
+    SHOTS.append(("her",f,t,t+b-a,a)); AUD.append((f,a,b,t)); t+=b-a
+def card(r,c,d):
+    global t
+    CARDS[len(SHOTS)]=(r,c); SHOTS.append(("card",("b",1.0) if c<2 else ("c",3.6),t,t+d)); REV[r,c]=t+.05; NUM.append((r,c,t,d)); t+=d
 for r in range(1,5):
-    end=t+ROWLEN; REV[r,0],REV[r,1],REV[r,2]=t+.2,t+1.05,t+2.0
-    CAPS+=[(t,t+.95,f"*{money(ROWS[r][0])}* a year"),(t+.95,t+1.9,f"You can afford *{money(ROWS[r][1])}*"),(t+1.9,end,f"With car payment: #{money(ROWS[r][2])}#")]
-    LOSS.append((t+2.5,end,ROWS[r][1]-ROWS[r][2])); SHOTS.append(("hold",HOLD[r],t,end)); t=end
+    a=t; talk("b",0,.68); CAPS.append((a,t,"If you make")); card(r,0,1.05)
+    a=t; talk("b",1.70,3.74); CAPS+=[(a,a+.72,"a year"),(a+.72,t,"you can get approved for")]; card(r,1,1.35)
+    a=t; talk("c",0,3.70); CAPS+=[(a,a+2.0,"But with an #$800 car payment#"),(a+2.0,t,"you might only get approved for")]
+    LOSS.append((t+.6,t+1.8,ROWS[r][1]-ROWS[r][2])); card(r,2,1.8)
 CTA=t; CM=CTA+.15; TOTAL=CTA+3.8
 SHOTS.append(("hold",("c",5.4333,1.20),t,TOTAL))
 N=int(TOTAL*FPS)
-json.dump(dict(TOTAL=TOTAL,CTA=CTA,CM=CM,C1=C1,C2=C2,VO=VO,REV=[[*k,v] for k,v in REV.items()],SHOTS=[s[2] for s in SHOTS],LOSS=[l[0] for l in LOSS]),open(f"{OUT}/tl.json","w"))
+json.dump(dict(AUD=AUD,NUM=NUM,TOTAL=TOTAL,CTA=CTA,CM=CM,C1=C1,C2=C2,REV=[[*k,v] for k,v in REV.items()],SHOTS=[s[2] for s in SHOTS],LOSS=[l[0] for l in LOSS]),open(f"{OUT}/tl.json","w"))
 
 # ---------- helpers ----------
 cl=lambda x:min(max(x,0),1)
@@ -116,8 +123,13 @@ def frames(src,ss,n):
     p.stdout.close(); p.wait()
 def shot_at(n):
     t=n/FPS; return max(i for i,s in enumerate(SHOTS) if t>=s[2]-1e-6 or i==0)
+def bigcard(r,c):
+    im=Image.new("RGBA",(1000,430)); d=ImageDraw.Draw(im); lab=("INCOME","YOU CAN AFFORD","WITH $800 CAR PAYMENT")[c]
+    d.text((500,70),lab,font=B(92),fill=WHITE,anchor="mm",stroke_width=4,stroke_fill=NAVY)
+    d.text((500,270),money(ROWS[r][c]),font=B(300),fill=COLS[c],anchor="mm",stroke_width=8,stroke_fill=NAVY); return shadow(im,18,8)
 def compose(im,k,t,A):
-    kind,src,t0,t1=SHOTS[k]; u=(t-t0)/(t1-t0)
+    kind,src,t0,t1=SHOTS[k][:4]; off=SHOTS[k][4] if len(SHOTS[k])>4 else 0
+    u=(t-t0+off)/(C1 if src=="b" else C2) if kind=="her" else (t-t0)/(t1-t0)
     if kind=="her":
         z=1.16+.05*u if src=="b" else 1.22+.05*u; fx,fy=(468,770) if src=="b" else (462,735)   # face centre in source
         w,h=W/z,H/z; x=min(max(fx-540/z,0),W-w); y=min(max(fy-575/z,0),H-h)
@@ -126,12 +138,16 @@ def compose(im,k,t,A):
         z=src[2]+.06*eo(u); fx,fy=(468,770) if src[0]=="b" else (462,735)
         w,h=W/z,H/z; x=min(max(fx-540/z,0),W-w); y=min(max(fy-575/z,0),H-h)
         L=im.resize((W,H),Image.BICUBIC,box=(x,y,x+w,y+h)).convert("RGBA"); L.alpha_composite(A["vg"])
+    if kind=="card":
+        if "bg" not in A:
+            A["bg"]=Image.blend(im.resize((54,96)).filter(ImageFilter.GaussianBlur(4)).resize((W,H),Image.BICUBIC),Image.new("RGB",(W,H),NAVY),.62).convert("RGBA"); A["big"]=bigcard(*CARDS[k])
+        L=A["bg"].copy(); put(L,A["big"],540,610,.8+.2*back((t-t0)/.22)+.03*u)
     put(L,A["head"],540,170,.9+.1*back(t/.35),1)
     table(L,t,A)
     for i,(a,b,_) in enumerate(CAPS):
         if a<=t<b: put(L,A["caps"][i],540,1066,.85+.15*back((t-a)/.18),eo((t-a)/.08))
     for i,(a,b,_) in enumerate(LOSS):
-        if a<=t<b: put(L,A["loss"][i],540,955,back((t-a)/.3))
+        if a<=t<b: put(L,A["loss"][i],540,955 if t<C1+C2 else 925,back((t-a)/.3))
     if t>=CM: put(L,A["com"],540,1045,back((t-CM)/.35)*(1+.02*np.sin((t-CM)*7)))
     elif t>=CTA: 
         put(L,A.setdefault("q",caption("Want to know *your number?*")),540,1066,.85+.15*back((t-CTA)/.18))
@@ -139,10 +155,10 @@ def compose(im,k,t,A):
     d=ImageDraw.Draw(L); d.rectangle([0,0,int(W*t/TOTAL),10],fill=YEL)
     return L.convert("RGB")
 def seg(j):
-    k,n0,n1=j; A=assets(); kind,src,t0,_=SHOTS[k]; ss=0 if isinstance(src,str) else src[1]; nm=src if isinstance(src,str) else src[0]
+    k,n0,n1=j; A=assets(); kind,src,t0=SHOTS[k][:3]; ss=(SHOTS[k][4] if len(SHOTS[k])>4 else 0) if isinstance(src,str) else src[1]; nm=src if isinstance(src,str) else src[0]
     e=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}","-r","30","-i","-","-vf","scale=out_color_matrix=bt709:out_range=tv","-c:v","libx264","-threads","2","-crf","17","-preset","medium","-pix_fmt","yuv420p","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709",f"{OUT}/seg{k:02d}.mp4"],stdin=subprocess.PIPE)
     import itertools
-    it=itertools.repeat(next(frames(nm,ss,1))) if kind=="hold" else frames(nm,ss,n1-n0)
+    it=itertools.repeat(next(frames(nm,ss,1))) if kind!="her" else frames(nm,ss,n1-n0)
     for n,im in zip(range(n0,n1),it): e.stdin.write(compose(im,k,n/FPS,A).tobytes())
     e.stdin.close(); assert e.wait()==0; return k
 def main():
@@ -158,6 +174,6 @@ if __name__=="__main__":
     if len(sys.argv)>1:
         A=assets()
         for t in map(float,sys.argv[2:]):
-            k=shot_at(int(t*FPS)); kind,src,t0,_=SHOTS[k]; ss=t-t0 if isinstance(src,str) else src[1]; nm=src if isinstance(src,str) else src[0]
+            k=shot_at(int(t*FPS)); A.pop("bg",None); kind,src,t0=SHOTS[k][:3]; ss=t-t0+(SHOTS[k][4] if len(SHOTS[k])>4 else 0) if isinstance(src,str) else src[1]; nm=src if isinstance(src,str) else src[0]
             compose(next(frames(nm,ss,1)),k,t,A).resize((540,960)).save(f"{OUT}/still_{t:05.1f}.png")
     else: main()
