@@ -7,7 +7,7 @@ Both videos are 1080x1920 (9:16), 30 fps, 61.1 s, H.264/AAC, -14 LUFS.
 
 ## Third-party media (Mixkit Free License, https://mixkit.co/license/)
 - Music: "Happy Home" (track 801)
-- B-roll: 24945 (aerial homes), 17051 (signing), 33357 (couple with keys)
+- B-roll: 24945 (aerial homes), 17051 (signing)
 - Sound effects: 3005, 1490, 1489, 2357, 2364, 2870, 951
 
 Graphics, icons and captions are drawn in code with the Inter font (SIL Open Font License).
