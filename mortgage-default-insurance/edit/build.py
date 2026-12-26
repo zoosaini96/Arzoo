@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 S = sys.argv[1]; SRC, BR, OUT = f"{S}/src", f"{S}/dl/broll", f"{S}/out"
 os.makedirs(OUT, exist_ok=True)
 W, H, FPS = 1080, 1920, 30
-NAVY=(30,78,150); ACC=(52,124,206); AMBER=(204,162,134); GREEN=(122,146,118); WHITE=(255,255,255); CORAL=(186,104,86); GREY=(168,158,150); PALE=(236,228,219); CREAM=(252,248,242); SUB=(98,126,164)
+NAVY=(11,37,69); ACC=(12,54,134); AMBER=(204,162,134); GREEN=(122,146,118); WHITE=(255,255,255); CORAL=(186,104,86); GREY=(168,158,150); PALE=(236,228,219); CREAM=(252,248,242); SUB=(74,94,124)
 F = functools.lru_cache(None)(lambda w, s: ImageFont.truetype(f"{S}/dl/fonts/DMSerifDisplay-Regular.ttf" if w=="Serif" else f"/usr/share/fonts/opentype/inter/Inter-{w}.otf", s))
 NAME, ROLE, PHONE = "Arju Saini", "Mortgage Advisor", "587-966-4725"
 
