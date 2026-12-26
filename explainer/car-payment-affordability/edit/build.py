@@ -20,26 +20,20 @@ REV[0,0],REV[0,1],REV[0,2]=0.62,3.95,C1+3.45
 CAPS=[(0,2.35,"If you make *$60,000* a year"),(2.5,3.70,"you can get approved"),(3.70,C1,"for *$255,000*"),
       (C1,C1+2.0,"But with an #$800 car payment#"),(C1+2.0,C1+3.35,"you might only get approved"),(C1+3.35,C1+C2,"for #$174,000#")]
 LOSS=[(C1+4.2,C1+C2,81)]
-# Scenarios 2-5: her own clips repeat; the spoken $60k-scenario figures are cut out and the new
-# figure is shown on a full card in that gap. NUM lists the gaps, ready for her recorded numbers.
-SPEED=1.1; NSEG=json.load(open(f"{S}/num.json"))   # her recorded numbers, (start,end) in the recording
-AUD=[("b",0,C1,0),("c",0,C2,C1)]; NUM=[]; CARDS={}; t=C1+C2
-def talk(f,a,b):
-    global t
-    SHOTS.append(("her",f,t,t+b-a,a)); AUD.append((f,a,b,t)); t+=b-a
-def card(r,c,tail):
-    global t
-    a,b=NSEG[(r-1)*3+c]; d=(b-a)/SPEED+tail
-    CARDS[len(SHOTS)]=(r,c); SHOTS.append(("card",("b",1.0) if c<2 else ("c",3.6),t,t+d)); REV[r,c]=t+.05; NUM.append((a,b,t+.03)); t+=d
+# Scenarios 2-5: both takes run uninterrupted. While she says the original figures the sound is muted,
+# the picture softly blurs and the new figure fades in. FOCUS = (t0,t1,row,col).
+AUD=[("b",0,C1,0),("c",0,C2,C1)]; FOCUS=[]; t=C1+C2
 for r in range(1,5):
-    a=t; talk("b",0,.68); CAPS.append((a,t,"If you make")); card(r,0,.06)
-    a=t; talk("b",1.70,3.74); CAPS+=[(a,a+.72,"a year"),(a+.72,t,"you can get approved for")]; card(r,1,.18)
-    a=t; talk("c",0,3.70); CAPS+=[(a,a+2.0,"But with an #$800 car payment#"),(a+2.0,t,"you might only get approved for")]
-    a=t; card(r,2,.45); LOSS.append((a+1.0,t,ROWS[r][1]-ROWS[r][2]))
+    b0,c0=t,t+C1; SHOTS+=[("her","b",b0,c0),("her","c",c0,c0+C2)]
+    AUD+=[("b",0,.68,b0),("b",1.70,3.74,b0+1.70),("c",0,3.70,c0)]
+    CAPS+=[(b0+.12,b0+.62,"If you make"),(b0+1.78,b0+2.45,"a year"),(b0+2.45,b0+3.68,"you can get approved for"),
+           (c0+.12,c0+2.0,"But with an #$800 car payment#"),(c0+2.0,c0+3.64,"you might only get approved for")]
+    for c,(a,b) in enumerate(((b0+.68,b0+1.70),(b0+3.74,c0),(c0+3.70,c0+C2))): FOCUS.append((a,b,r,c)); REV[r,c]=a+.08
+    LOSS.append((c0+4.3,c0+C2,ROWS[r][1]-ROWS[r][2])); t=c0+C2
 CTA=t; CM=CTA+.15; TOTAL=CTA+3.8
 SHOTS.append(("hold",("c",5.4333,1.20),t,TOTAL))
 N=int(TOTAL*FPS)
-json.dump(dict(SPEED=SPEED,AUD=AUD,NUM=NUM,TOTAL=TOTAL,CTA=CTA,CM=CM,C1=C1,C2=C2,REV=[[*k,v] for k,v in REV.items()],SHOTS=[s[2] for s in SHOTS],LOSS=[l[0] for l in LOSS]),open(f"{OUT}/tl.json","w"))
+json.dump(dict(AUD=AUD,TOTAL=TOTAL,CTA=CTA,CM=CM,C1=C1,C2=C2,REV=[[*k,v] for k,v in REV.items()],SHOTS=[s[2] for s in SHOTS],LOSS=[l[0] for l in LOSS]),open(f"{OUT}/tl.json","w"))
 
 # ---------- helpers ----------
 cl=lambda x:min(max(x,0),1)
@@ -140,16 +134,20 @@ def compose(im,k,t,A):
         z=src[2]+.06*eo(u); fx,fy=(468,770) if src[0]=="b" else (462,735)
         w,h=W/z,H/z; x=min(max(fx-540/z,0),W-w); y=min(max(fy-575/z,0),H-h)
         L=im.resize((W,H),Image.BICUBIC,box=(x,y,x+w,y+h)).convert("RGBA"); L.alpha_composite(A["vg"])
-    if kind=="card":
-        if "bg" not in A:
-            A["bg"]=Image.blend(im.resize((54,96)).filter(ImageFilter.GaussianBlur(4)).resize((W,H),Image.BICUBIC),Image.new("RGB",(W,H),NAVY),.62).convert("RGBA"); A["big"]=bigcard(*CARDS[k])
-        L=A["bg"].copy(); put(L,A["big"],540,610,.8+.2*back((t-t0)/.22)+.03*u)
+    for a,b,r_,c_ in FOCUS:
+        f=min((t-a+.10)/.22,(b+.14-t)/.24)
+        if f>0:
+            f=cl(f); f=f*f*(3-2*f)
+            bl=Image.blend(L.convert("RGB").resize((54,96),Image.BILINEAR).filter(ImageFilter.GaussianBlur(4)).resize((W,H),Image.BICUBIC),Image.new("RGB",(W,H),NAVY),.55).convert("RGBA")
+            L=Image.blend(L,bl,f); key=(r_,c_)
+            if key not in A: A[key]=bigcard(r_,c_)
+            put(L,A[key],540,610,.94+.06*f,f)
     put(L,A["head"],540,170,.9+.1*back(t/.35),1)
     table(L,t,A)
     for i,(a,b,_) in enumerate(CAPS):
-        if a<=t<b: put(L,A["caps"][i],540,1066,.85+.15*back((t-a)/.18),eo((t-a)/.08))
+        if a<=t<b: put(L,A["caps"][i],540,1066,.96+.04*eo((t-a)/.2),min(eo((t-a)/.15),cl((b-t)/.08)))
     for i,(a,b,_) in enumerate(LOSS):
-        if a<=t<b: put(L,A["loss"][i],540,955 if t<C1+C2 else 925,back((t-a)/.3))
+        if a<=t<b: put(L,A["loss"][i],540,955 if t<C1+C2 else 925,.9+.1*eo((t-a)/.3),min(eo((t-a)/.25),cl((b+.02-t)/.15)))
     if t>=CM: put(L,A["com"],540,1045,back((t-CM)/.35)*(1+.02*np.sin((t-CM)*7)))
     elif t>=CTA: 
         put(L,A.setdefault("q",caption("Want to know *your number?*")),540,1066,.85+.15*back((t-CTA)/.18))
