@@ -30,13 +30,13 @@ def hold(src,z,d):
 for r in range(1,5):
     k=(r-1)*3; I1,A0,R0=1.70,3.74,3.70
     b0=t; SHOTS.append(("her","b",t,t+I1,0)); t+=I1
-    hold(("b",1.68),1.165,fr(max(0,.70+nd[k]+.04-I1))); u=t-I1            # source time s of clip b now sits at u+s
+    hold(("b",1.68),1.165,fr(max(0,.69+nd[k]-.03-I1))); u=t-I1            # source time s of clip b now sits at u+s
     SHOTS.append(("her","b",t,u+C1,I1)); t=u+C1
     hold(("b",5.56),1.2,fr(max(0,A0+.02+nd[k+1]+.10-C1))); c0=t
     SHOTS.append(("her","c",t,t+C2,0)); t+=C2
     hold(("c",5.45),1.26,fr(max(0,R0+.02+nd[k+2]+.35-C2)))
     AUD+=[("b",0,.68,b0),("b",I1,A0,u+I1),("c",0,R0,c0)]
-    NUMS+=[(k,b0+.70),(k+1,u+A0+.02),(k+2,c0+R0+.02)]
+    NUMS+=[(k,u+I1+.03-nd[k]),(k+1,u+A0+.02),(k+2,c0+R0+.02)]
     CAPS+=[(b0+.12,b0+.62,"If you make"),(u+1.78,u+2.45,"a year"),(u+2.45,u+3.68,"you can get approved for"),
            (c0+.12,c0+2.0,"But with an #$800 car payment#"),(c0+2.0,c0+3.64,"you might only get approved for")]
     for c,(a,b) in enumerate(((b0+.68,u+I1),(u+A0,c0),(c0+R0,t))): FOCUS.append((a,b,r,c)); REV[r,c]=a+.08
