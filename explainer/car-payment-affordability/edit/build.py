@@ -20,20 +20,31 @@ REV[0,0],REV[0,1],REV[0,2]=0.62,3.95,C1+3.45
 CAPS=[(0,2.35,"If you make *$60,000* a year"),(2.5,3.70,"you can get approved"),(3.70,C1,"for *$255,000*"),
       (C1,C1+2.0,"But with an #$800 car payment#"),(C1+2.0,C1+3.35,"you might only get approved"),(C1+3.35,C1+C2,"for #$174,000#")]
 LOSS=[(C1+4.2,C1+C2,81)]
-# Scenarios 2-5: both takes run uninterrupted. While she says the original figures the sound is muted,
-# the picture softly blurs and the new figure fades in. FOCUS = (t0,t1,row,col).
-AUD=[("b",0,C1,0),("c",0,C2,C1)]; FOCUS=[]; t=C1+C2
+# Scenarios 2-5: her takes repeat. While she says the original figures the picture is blurred behind the
+# new figure on screen, and the matched recording of that figure plays (out/num*.wav from match.py).
+AUD=[("b",0,C1,0),("c",0,C2,C1)]; FOCUS=[]; NUMS=[]; t=C1+C2
+nd=[dur(f"{S}/out/num{i}.wav") for i in range(12)]; fr=lambda x:round(x*FPS)/FPS
+def hold(src,z,d):
+    global t
+    if d>0: SHOTS.append(("hold",(*src,z),t,t+d)); t+=d
 for r in range(1,5):
-    b0,c0=t,t+C1; SHOTS+=[("her","b",b0,c0),("her","c",c0,c0+C2)]
-    AUD+=[("b",0,.68,b0),("b",1.70,3.74,b0+1.70),("c",0,3.70,c0)]
-    CAPS+=[(b0+.12,b0+.62,"If you make"),(b0+1.78,b0+2.45,"a year"),(b0+2.45,b0+3.68,"you can get approved for"),
+    k=(r-1)*3; I1,A0,R0=1.70,3.74,3.70
+    b0=t; SHOTS.append(("her","b",t,t+I1,0)); t+=I1
+    hold(("b",1.68),1.165,fr(max(0,.70+nd[k]+.04-I1))); u=t-I1            # source time s of clip b now sits at u+s
+    SHOTS.append(("her","b",t,u+C1,I1)); t=u+C1
+    hold(("b",5.56),1.2,fr(max(0,A0+.02+nd[k+1]+.10-C1))); c0=t
+    SHOTS.append(("her","c",t,t+C2,0)); t+=C2
+    hold(("c",5.45),1.26,fr(max(0,R0+.02+nd[k+2]+.35-C2)))
+    AUD+=[("b",0,.68,b0),("b",I1,A0,u+I1),("c",0,R0,c0)]
+    NUMS+=[(k,b0+.70),(k+1,u+A0+.02),(k+2,c0+R0+.02)]
+    CAPS+=[(b0+.12,b0+.62,"If you make"),(u+1.78,u+2.45,"a year"),(u+2.45,u+3.68,"you can get approved for"),
            (c0+.12,c0+2.0,"But with an #$800 car payment#"),(c0+2.0,c0+3.64,"you might only get approved for")]
-    for c,(a,b) in enumerate(((b0+.68,b0+1.70),(b0+3.74,c0),(c0+3.70,c0+C2))): FOCUS.append((a,b,r,c)); REV[r,c]=a+.08
-    LOSS.append((c0+4.3,c0+C2,ROWS[r][1]-ROWS[r][2])); t=c0+C2
+    for c,(a,b) in enumerate(((b0+.68,u+I1),(u+A0,c0),(c0+R0,t))): FOCUS.append((a,b,r,c)); REV[r,c]=a+.08
+    LOSS.append((c0+4.6,t,ROWS[r][1]-ROWS[r][2]))
 CTA=t; CM=CTA+.15; TOTAL=CTA+3.8
 SHOTS.append(("hold",("c",5.4333,1.20),t,TOTAL))
 N=int(TOTAL*FPS)
-json.dump(dict(AUD=AUD,TOTAL=TOTAL,CTA=CTA,CM=CM,C1=C1,C2=C2,REV=[[*k,v] for k,v in REV.items()],SHOTS=[s[2] for s in SHOTS],LOSS=[l[0] for l in LOSS]),open(f"{OUT}/tl.json","w"))
+json.dump(dict(AUD=AUD,NUMS=NUMS,TOTAL=TOTAL,CTA=CTA,CM=CM,C1=C1,C2=C2,REV=[[*k,v] for k,v in REV.items()],SHOTS=[s[2] for s in SHOTS],LOSS=[l[0] for l in LOSS]),open(f"{OUT}/tl.json","w"))
 
 # ---------- helpers ----------
 cl=lambda x:min(max(x,0),1)
