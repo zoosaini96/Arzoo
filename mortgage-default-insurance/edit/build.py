@@ -2,7 +2,8 @@
 so segments render in parallel and can be joined in any order.
 usage: build.py WORKSPACE render SEGMENT | still SEGMENT t [t...] | list"""
 import subprocess, sys, os, functools
-import numpy as np
+import numpy as np, cv2
+cv2.setNumThreads(1)
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 S = sys.argv[1]; SRC, BR, OUT = f"{S}/src", f"{S}/dl/broll", f"{S}/out"
 os.makedirs(OUT, exist_ok=True)
@@ -211,6 +212,28 @@ def zoom(clip,t):
         if a<=t<=b: q=(t-a)/(b-a); return x+(y-x)*(eio(q) if b-a<.5 else q)
     return k[-1][1]
 
+YY,XX=np.mgrid[0:H//4,0:W//4].astype(np.float32)*4
+def beauty(L):
+    """White soft-box light, highlight bloom and a gentle skin glow (lighting only, features untouched)."""
+    a=np.asarray(L.convert("RGB"))
+    sm=cv2.resize(a,(W//4,H//4),interpolation=cv2.INTER_AREA)
+    y,cr,cb=[c.astype(np.float32) for c in cv2.split(cv2.cvtColor(sm,cv2.COLOR_RGB2YCrCb))]
+    m=np.clip((cr-139)/8,0,1)*np.clip((178-cr)/8,0,1)*np.clip((124-cb)/8,0,1)*np.clip((y-70)/30,0,1)
+    m=cv2.GaussianBlur(cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((3,3))),(0,0),3)
+    M=cv2.resize(m,(W,H))[...,None]
+    f=a.astype(np.float32)/255
+    soft=cv2.resize(cv2.bilateralFilter(cv2.resize(a,(W//2,H//2),interpolation=cv2.INTER_AREA),7,26,7),(W,H)).astype(np.float32)/255
+    f=f*(1-.45*M)+soft*.45*M                                  # soften texture on skin
+    # light is applied as a luminance gain, so blacks stay black and skin keeps its own hue
+    hi=np.clip((y/255-.50)/.30,0,1)*m; hi=cv2.resize(cv2.GaussianBlur(hi,(0,0),1.5),(W,H))
+    key=cv2.resize(.42*np.exp(-(((XX-540)/560)**2+((YY-560)/640)**2))+.12,(W,H))
+    Y=np.clip(f@np.array([.299,.587,.114],np.float32),1e-3,1)
+    sh=np.clip(Y/.22,0,1); sh=sh*sh*(3-2*sh)                  # protect hair and dark detail
+    g=1+(key+.10*M[...,0]+.42*hi)*sh; Y2=1-(1-Y)**g
+    f=f*(Y2/Y)[...,None]; Y2=Y2[...,None]
+    f=Y2+(f-Y2)*(1+.10*M)                                     # keep skin warm under white light
+    bl=cv2.GaussianBlur(np.clip(sm.astype(np.float32)/255-.78,0,1),(0,0),8); f=f+(1-np.clip(f,0,1))*.25*cv2.resize(bl,(W,H))*sh[...,None]
+    return Image.fromarray((np.clip(f,0,1)*255).astype(np.uint8)).convert("RGBA")
 def endbg():
     yy,xx=np.mgrid[0:H,0:W].astype(np.float32); q=np.clip((yy/H*.8+xx/W*.2),0,1)[...,None]
     c=np.array([255,214,64],np.float32)*(1-q)+np.array([255,170,0],np.float32)*q
@@ -244,11 +267,11 @@ def frames(seg,only=None):
         for spec in BROLL.get(clip,[]):
             if spec[2]<=t<spec[3]:
                 if spec not in br:
-                    fn=f"{BR}/{spec[0]}.mp4"; br[spec]=reader(fn,spec[1]+max(0,a-spec[2]),round((spec[3]-max(a,spec[2]))*FPS)+2,608,1080,f"fps=30,scale=1920:1080:flags=lanczos,crop=608:1080:{int(spec[4]*1920-304)}:0,eq=saturation=1.2:contrast=1.04:gamma=1.22")
+                    fn=f"{BR}/{spec[0]}.mp4"; br[spec]=reader(fn,spec[1]+max(0,a-spec[2]),round((spec[3]-max(a,spec[2]))*FPS)+2,608,1080,f"fps=30,scale=1920:1080:flags=lanczos,crop=608:1080:{int(spec[4]*1920-304)}:0,eq=saturation=1.2:contrast=1.05:gamma=1.42")
                 bro=(spec,next(br[spec]))
         if only is not None and i not in only: continue
         z=zoom(clip,t); k=nw/W; x0=min(max(fx-540/z,0),W-W/z); y0=min(max(ht-290/z,0),H-H/z)
-        L=Image.fromarray(arr).resize((W,H),Image.BICUBIC,box=(x0*k,y0*k,(x0+W/z)*k,(y0+H/z)*k)).convert("RGBA")
+        L=Image.fromarray(arr).resize((W,H),Image.BICUBIC,box=(x0*k,y0*k,(x0+W/z)*k,(y0+H/z)*k)); L=beauty(L)
         if bro:
             sp,fr=bro; q=(t-sp[2])/(sp[3]-sp[2]); zz=1.0+.08*q; w2,h2=608/zz,1080/zz
             B=Image.fromarray(fr).resize((W,H),Image.BICUBIC,box=((608-w2)/2,(1080-h2)/2,(608+w2)/2,(1080+h2)/2)).convert("RGBA"); B.alpha_composite(Image.new("RGBA",(W,H),NAVY+(12,)))
@@ -266,8 +289,8 @@ def frames(seg,only=None):
             if c0<=t<c1: im=pill(txt); paste(L,im,44+im.width/2,150)
         im=pill(f"{NAME}  |  {ROLE}",False,30); paste(L,im,W-44-im.width/2,150)
         yield i,L
-GRADE="fps=30,hqdn3d=1.5:1.5:4:4,colorbalance=rm=-.005:bm=.02:bh=.02,eq=contrast=1.06:saturation=1.24:brightness=.03:gamma=1.28,unsharp=5:5:.7"
-g=np.zeros((H,W,4),np.uint8); g[...,:3]=(6,14,30); y=np.arange(H); g[...,3]=(np.clip((y-1300)/620,0,1)*70)[:,None]; GRAD=Image.fromarray(g)
+GRADE="fps=30,hqdn3d=1.5:1.5:4:4,colorbalance=rm=-.01:bm=.03:rh=-.025:bh=.055,eq=contrast=1.08:saturation=1.22:brightness=.025:gamma=1.32,unsharp=5:5:.7"
+g=np.zeros((H,W,4),np.uint8); g[...,:3]=(6,14,30); y=np.arange(H); g[...,3]=(np.clip((y-1300)/620,0,1)*35)[:,None]; GRAD=Image.fromarray(g)
 
 if __name__=="__main__":
     mode=sys.argv[2]; 
@@ -278,4 +301,4 @@ if __name__=="__main__":
         enc.stdin.close(); sys.exit(enc.wait())
     if mode=="still":
         seg=sys.argv[3]; a=0 if seg=="end" else SEG[seg][1]
-        for i,L in frames(seg,{round((float(x)-a)*FPS) for x in sys.argv[4:]}): L.convert("RGB").resize((360,640),Image.LANCZOS).save(f"{OUT}/still_{seg}_{i:04d}.png")
+        for i,L in frames(seg,{round((float(x)-a)*FPS) for x in sys.argv[4:]}): L.convert("RGB").resize((540,960),Image.LANCZOS).save(f"{OUT}/still_{seg}_{i:04d}.png")
