@@ -22,22 +22,24 @@ CAPS=[(0,2.35,"If you make *$60,000* a year"),(2.5,3.70,"you can get approved"),
 LOSS=[(C1+4.2,C1+C2,81)]
 # Scenarios 2-5: her own clips repeat; the spoken $60k-scenario figures are cut out and the new
 # figure is shown on a full card in that gap. NUM lists the gaps, ready for her recorded numbers.
+SPEED=1.1; NSEG=json.load(open(f"{S}/num.json"))   # her recorded numbers, (start,end) in the recording
 AUD=[("b",0,C1,0),("c",0,C2,C1)]; NUM=[]; CARDS={}; t=C1+C2
 def talk(f,a,b):
     global t
     SHOTS.append(("her",f,t,t+b-a,a)); AUD.append((f,a,b,t)); t+=b-a
-def card(r,c,d):
+def card(r,c,tail):
     global t
-    CARDS[len(SHOTS)]=(r,c); SHOTS.append(("card",("b",1.0) if c<2 else ("c",3.6),t,t+d)); REV[r,c]=t+.05; NUM.append((r,c,t,d)); t+=d
+    a,b=NSEG[(r-1)*3+c]; d=(b-a)/SPEED+tail
+    CARDS[len(SHOTS)]=(r,c); SHOTS.append(("card",("b",1.0) if c<2 else ("c",3.6),t,t+d)); REV[r,c]=t+.05; NUM.append((a,b,t+.03)); t+=d
 for r in range(1,5):
-    a=t; talk("b",0,.68); CAPS.append((a,t,"If you make")); card(r,0,1.05)
-    a=t; talk("b",1.70,3.74); CAPS+=[(a,a+.72,"a year"),(a+.72,t,"you can get approved for")]; card(r,1,1.35)
+    a=t; talk("b",0,.68); CAPS.append((a,t,"If you make")); card(r,0,.06)
+    a=t; talk("b",1.70,3.74); CAPS+=[(a,a+.72,"a year"),(a+.72,t,"you can get approved for")]; card(r,1,.18)
     a=t; talk("c",0,3.70); CAPS+=[(a,a+2.0,"But with an #$800 car payment#"),(a+2.0,t,"you might only get approved for")]
-    LOSS.append((t+.6,t+1.8,ROWS[r][1]-ROWS[r][2])); card(r,2,1.8)
+    a=t; card(r,2,.45); LOSS.append((a+1.0,t,ROWS[r][1]-ROWS[r][2]))
 CTA=t; CM=CTA+.15; TOTAL=CTA+3.8
 SHOTS.append(("hold",("c",5.4333,1.20),t,TOTAL))
 N=int(TOTAL*FPS)
-json.dump(dict(AUD=AUD,NUM=NUM,TOTAL=TOTAL,CTA=CTA,CM=CM,C1=C1,C2=C2,REV=[[*k,v] for k,v in REV.items()],SHOTS=[s[2] for s in SHOTS],LOSS=[l[0] for l in LOSS]),open(f"{OUT}/tl.json","w"))
+json.dump(dict(SPEED=SPEED,AUD=AUD,NUM=NUM,TOTAL=TOTAL,CTA=CTA,CM=CM,C1=C1,C2=C2,REV=[[*k,v] for k,v in REV.items()],SHOTS=[s[2] for s in SHOTS],LOSS=[l[0] for l in LOSS]),open(f"{OUT}/tl.json","w"))
 
 # ---------- helpers ----------
 cl=lambda x:min(max(x,0),1)
