@@ -5,9 +5,9 @@ from multiprocessing import Pool
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 S=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT=f"{S}/out"
 W,H,FPS=1080,1920,30
-def B(s): return ImageFont.truetype(f"{S}/BebasNeue.ttf",s)
-def I(w,s): return ImageFont.truetype(f"/usr/share/fonts/opentype/inter/Inter-{w}.otf",s)
-BLUE,YEL,RED,WHITE,NAVY=(116,178,244),(255,221,74),(255,84,84),(255,255,255),(9,18,36)
+def B(s): return ImageFont.truetype(f"{S}/Poppins-ExtraBold.ttf",s)
+def I(w,s): return ImageFont.truetype(f"{S}/Poppins-{w if w!='ExtraBold' else 'Bold'}.ttf",s)
+BLUE,YEL,RED,WHITE,NAVY=(236,205,164),(190,201,148),(226,125,96),(255,250,242),(44,29,23)   # sand, sage, terracotta, warm white, coffee
 ROWS=[(60,255,174),(75,330,250),(100,455,400),(120,560,510),(150,710,680)]
 money=lambda k:f"${k},000"
 dur=lambda f:float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",f]))
@@ -22,7 +22,11 @@ CAPS=[(0,2.35,"If you make *$60,000* a year"),(2.5,3.70,"you can get approved"),
 LOSS=[(C1+4.2,C1+C2,81)]
 # Scenarios 2-5: her takes repeat. While she says the original figures the picture is blurred behind the
 # new figure on screen, and the matched recording of that figure plays (out/num*.wav from match.py).
-AUD=[("b",0,C1,0),("c",0,C2,C1)]; FOCUS=[]; NUMS=[]; t=C1+C2
+FOCUS=[(.68,1.70,0,0),(3.74,C1,0,1),(C1+3.70,C1+C2,0,2)]
+for a,_,r,c in FOCUS: REV[r,c]=a+.08
+CAPS=[(0,.62,"If you make"),(1.78,2.45,"a year"),(2.45,3.68,"you can get approved for"),(C1+.12,C1+2.0,"But with an #$800 car payment#"),(C1+2.0,C1+3.64,"you might only get approved for")]
+LOSS=[(C1+4.6,C1+C2,81)]
+AUD=[("b",0,C1,0),("c",0,C2,C1)]; NUMS=[]; t=C1+C2
 nd=[dur(f"{S}/out/num{i}.wav") for i in range(12)]; fr=lambda x:round(x*FPS)/FPS
 def hold(src,z,d):
     global t
@@ -60,7 +64,7 @@ def put(L,im,cx,cy,s=1,a=1):
     if a<1: im=im.copy(); im.putalpha(im.split()[3].point(lambda v:int(v*a)))
     tmp=Image.new("RGBA",L.size); tmp.paste(im,(int(cx-im.width/2),int(cy-im.height/2))); L.alpha_composite(tmp)
 def caption(txt):
-    f=I("ExtraBold",58); runs=[]; col=WHITE; cur=""
+    f=I("ExtraBold",54); runs=[]; col=WHITE; cur=""
     for ch in txt:
         if ch in "*#":
             if cur: runs.append((cur,col))
@@ -68,24 +72,24 @@ def caption(txt):
         else: cur+=ch
     if cur: runs.append((cur,col))
     w=sum(f.getlength(r[0]) for r in runs); im=Image.new("RGBA",(int(w)+30,96)); d=ImageDraw.Draw(im); x=15
-    for r,c in runs: d.text((x,48),r,font=f,fill=c,anchor="lm",stroke_width=6,stroke_fill=(0,0,0)); x+=f.getlength(r)
+    for r,c in runs: d.text((x,48),r,font=f,fill=c,anchor="lm",stroke_width=5,stroke_fill=NAVY); x+=f.getlength(r)
     return shadow(im,8,4)
 def header():
     im=Image.new("RGBA",(960,170)); d=ImageDraw.Draw(im)
-    d.text((480,44),"HOW MUCH HOME CAN YOU AFFORD?",font=B(84),fill=WHITE,anchor="mm",stroke_width=5,stroke_fill=NAVY)
-    d.rounded_rectangle([195,94,765,158],14,fill=RED); d.text((480,128),"WITH vs WITHOUT A CAR PAYMENT",font=B(46),fill=WHITE,anchor="mm")
+    d.text((480,44),"How much home can you afford?",font=B(53),fill=WHITE,anchor="mm",stroke_width=5,stroke_fill=NAVY)
+    d.rounded_rectangle([170,94,790,158],32,fill=RED); d.text((480,126),"With vs without a car payment",font=B(34),fill=WHITE,anchor="mm")
     return shadow(im,10,4)
 def losschip(k):
-    f=B(62); s=f"{money(k)} LESS BUYING POWER"; w=int(f.getlength(s)); im=Image.new("RGBA",(w+130,92)); d=ImageDraw.Draw(im)
+    f=B(42); s=f"{money(k)} less buying power"; w=int(f.getlength(s)); im=Image.new("RGBA",(w+130,92)); d=ImageDraw.Draw(im)
     d.rounded_rectangle([0,0,w+129,91],46,fill=RED,outline=WHITE,width=5)
-    d.polygon([(38,32),(78,32),(58,64)],fill=WHITE); d.text((92,49),s,font=f,fill=WHITE,anchor="lm"); return shadow(im,12,6)
+    d.polygon([(38,32),(78,32),(58,64)],fill=WHITE); d.text((92,47),s,font=f,fill=WHITE,anchor="lm"); return shadow(im,12,6)
 def comment():
-    f=B(128); im=Image.new("RGBA",(900,150)); d=ImageDraw.Draw(im); a,b="COMMENT ","READY"; w=f.getlength(a+b); x=450-w/2
-    d.text((x,78),a,font=f,fill=WHITE,anchor="lm",stroke_width=7,stroke_fill=(0,0,0)); d.text((x+f.getlength(a),78),b,font=f,fill=YEL,anchor="lm",stroke_width=7,stroke_fill=(0,0,0)); return shadow(im,12,6)
+    f=B(84); im=Image.new("RGBA",(900,150)); d=ImageDraw.Draw(im); a,b="Comment ","READY"; w=f.getlength(a+b); x=450-w/2
+    d.text((x,78),a,font=f,fill=WHITE,anchor="lm",stroke_width=7,stroke_fill=NAVY); d.text((x+f.getlength(a),78),b,font=f,fill=YEL,anchor="lm",stroke_width=7,stroke_fill=NAVY); return shadow(im,12,6)
 def note():
     im=Image.new("RGBA",(960,80)); d=ImageDraw.Draw(im); f=I("SemiBold",27)
-    d.text((480,22),"Estimates only. Actual approval depends on your credit,",font=f,fill=WHITE,anchor="mm",stroke_width=3,stroke_fill=(0,0,0))
-    d.text((480,58),"debts, down payment, rate and lender.",font=f,fill=WHITE,anchor="mm",stroke_width=3,stroke_fill=(0,0,0)); return im
+    d.text((480,22),"Estimates only. Actual approval depends on your credit,",font=f,fill=WHITE,anchor="mm",stroke_width=3,stroke_fill=NAVY)
+    d.text((480,58),"debts, down payment, rate and lender.",font=f,fill=WHITE,anchor="mm",stroke_width=3,stroke_fill=NAVY); return im
 # ---------- table ----------
 TX,TY,TW,HH,RH=60,1130,960,126,76
 CX=[TX+160,TX+480,TX+800]; COLS=[BLUE,YEL,RED]
@@ -93,8 +97,8 @@ def table_base():
     im=Image.new("RGBA",(W,H)); d=ImageDraw.Draw(im)
     d.rounded_rectangle([TX,TY,TX+TW,TY+HH+RH*5+14],34,fill=NAVY+(205,),outline=(255,255,255,70),width=2)
     for x in (TX+320,TX+640): d.rounded_rectangle([x-3,TY+22,x+3,TY+HH+RH*5],3,fill=WHITE)
-    d.text((CX[0],TY+68),"INCOME",font=B(80),fill=BLUE,anchor="mm"); d.text((CX[1],TY+68),"AFFORD",font=B(80),fill=YEL,anchor="mm")
-    d.text((CX[2],TY+48),"CAR PAYMENT",font=B(60),fill=RED,anchor="mm"); d.text((CX[2],TY+97),"$800/MONTH",font=B(44),fill=WHITE,anchor="mm")
+    d.text((CX[0],TY+68),"Income",font=B(50),fill=BLUE,anchor="mm"); d.text((CX[1],TY+68),"Afford",font=B(50),fill=YEL,anchor="mm")
+    d.text((CX[2],TY+48),"Car payment",font=B(38),fill=RED,anchor="mm"); d.text((CX[2],TY+97),"$800/month",font=B(29),fill=WHITE,anchor="mm")
     return im
 def table(L,t,A):
     L.alpha_composite(A["base"]); ov=Image.new("RGBA",(W,H)); d=ImageDraw.Draw(ov)
@@ -105,13 +109,13 @@ def table(L,t,A):
         for c in range(3):
             y=TY+HH+r*RH+RH/2; p=(t-REV[r,c])/.28
             if p>0:
-                s=1+.35*(1-eo((t-REV[r,c])/.4)); f=B(int(62*s))
-                col=WHITE if c<2 else (255,150,150)
+                s=1+.35*(1-eo((t-REV[r,c])/.4)); f=B(int(44*s))
+                col=WHITE if c<2 else (246,178,155)
                 if t-REV[r,c]<.7: col=COLS[c]
-                d.text((CX[c],y+4),money(ROWS[r][c]),font=f,fill=col,anchor="mm",stroke_width=2,stroke_fill=(0,0,0))
+                d.text((CX[c],y+1),money(ROWS[r][c]),font=f,fill=col,anchor="mm",stroke_width=2,stroke_fill=NAVY)
             if p<1:                      # cover bar peels away to the right
                 q=eo(p); x0=CX[c]-132; x1=CX[c]+132
-                if q<1: d.rounded_rectangle([x0+(x1-x0-8)*q,y-30,x1,y+30],8,fill=COLS[c] if c<2 else (196,22,34))
+                if q<1: d.rounded_rectangle([x0+(x1-x0-8)*q,y-30,x1,y+30],8,fill=COLS[c])
     L.alpha_composite(ov)
 def assets():
     g=np.linspace(0,1,150)[:,None]*np.ones((1,W)); m=Image.fromarray((255*(1-g**1.3)).astype(np.uint8))
@@ -131,9 +135,9 @@ def frames(src,ss,n):
 def shot_at(n):
     t=n/FPS; return max(i for i,s in enumerate(SHOTS) if t>=s[2]-1e-6 or i==0)
 def bigcard(r,c):
-    im=Image.new("RGBA",(1000,430)); d=ImageDraw.Draw(im); lab=("INCOME","YOU CAN AFFORD","WITH $800 CAR PAYMENT")[c]
-    d.text((500,70),lab,font=B(92),fill=WHITE,anchor="mm",stroke_width=4,stroke_fill=NAVY)
-    d.text((500,270),money(ROWS[r][c]),font=B(300),fill=COLS[c],anchor="mm",stroke_width=8,stroke_fill=NAVY); return shadow(im,18,8)
+    im=Image.new("RGBA",(1000,430)); d=ImageDraw.Draw(im); lab=("Income","You can afford","With $800 car payment")[c]
+    d.text((500,70),lab,font=B(60),fill=WHITE,anchor="mm",stroke_width=4,stroke_fill=NAVY)
+    d.text((500,270),money(ROWS[r][c]),font=B(186),fill=COLS[c],anchor="mm",stroke_width=8,stroke_fill=NAVY); return shadow(im,18,8)
 def compose(im,k,t,A):
     kind,src,t0,t1=SHOTS[k][:4]; off=SHOTS[k][4] if len(SHOTS[k])>4 else 0
     u=(t-t0+off)/(C1 if src=="b" else C2) if kind=="her" else (t-t0)/(t1-t0)
@@ -158,7 +162,7 @@ def compose(im,k,t,A):
     for i,(a,b,_) in enumerate(CAPS):
         if a<=t<b: put(L,A["caps"][i],540,1066,.96+.04*eo((t-a)/.2),min(eo((t-a)/.15),cl((b-t)/.08)))
     for i,(a,b,_) in enumerate(LOSS):
-        if a<=t<b: put(L,A["loss"][i],540,955 if t<C1+C2 else 925,.9+.1*eo((t-a)/.3),min(eo((t-a)/.25),cl((b+.02-t)/.15)))
+        if a<=t<b: put(L,A["loss"][i],540,925,.9+.1*eo((t-a)/.3),min(eo((t-a)/.25),cl((b+.02-t)/.15)))
     if t>=CM: put(L,A["com"],540,1045,back((t-CM)/.35)*(1+.02*np.sin((t-CM)*7)))
     elif t>=CTA: 
         put(L,A.setdefault("q",caption("Want to know *your number?*")),540,1066,.85+.15*back((t-CTA)/.18))
