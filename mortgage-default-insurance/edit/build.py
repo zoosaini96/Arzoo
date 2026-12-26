@@ -192,7 +192,6 @@ C1T=title_card("EXPLAINED IN 60 SECONDS","MORTGAGE","DEFAULT INSURANCE?"); C2T=t
 def elements(clip,flags):
     if clip=="c1":
         return ([(0.0,2.2,1140,lambda t:C1T)] if flags=="hook" else [])+[(2.25,4.85,1150,protect),
-          (5.4,10.7,1160,lambda t:rows("WHEN DOES IT MATTER?",[("Missed mortgage payments",6.42),("Unable to repay mortgage",8.44)],t,cross)),
           (11.0,16.95,1150,who),(17.7,32.9,1140,meter)]
     if clip=="c2": return [(0.55,2.7,1170,lambda t:lower_third(t,.55)),(2.8,5.0,1060,lambda t:C2T)]
     if clip=="c3": return [(0.6,2.1,1150,lambda t:DYK)]
@@ -234,6 +233,31 @@ def beauty(L):
     f=Y2+(f-Y2)*(1+.10*M)                                     # keep skin warm under white light
     bl=cv2.GaussianBlur(np.clip(sm.astype(np.float32)/255-.78,0,1),(0,0),8); f=f+(1-np.clip(f,0,1))*.25*cv2.resize(bl,(W,H))*sh[...,None]
     return Image.fromarray((np.clip(f,0,1)*255).astype(np.uint8)).convert("RGBA")
+FULL={"c1":(4.86,10.86)}   # full-screen graphic, presenter hidden
+@functools.lru_cache(None)
+def fullbg():
+    q=np.clip(YY/H*.8+XX/W*.2,0,1)[...,None]; c=np.array([64,150,255],np.float32)*(1-q)+np.array([14,74,190],np.float32)*q
+    g=np.exp(-(((XX-540)/560)**2+((YY-430)/560)**2))[...,None]*.6; c=c*(1-g)+255*g
+    return Image.fromarray(cv2.resize(c.clip(0,255).astype(np.uint8),(W,H),interpolation=cv2.INTER_CUBIC)).convert("RGBA")
+def calendar(d,cx,cy,s,col):
+    rr(d,[cx-s,cy-s*.8,cx+s,cy+s],int(s*.2),fill=col); rr(d,[cx-s*.84,cy-s*.3,cx+s*.84,cy+s*.84],int(s*.1),fill=WHITE)
+    for x in (-.5,.5): rr(d,[cx+x*s-s*.1,cy-s*1.05,cx+x*s+s*.1,cy-s*.55],int(s*.1),fill=col)
+    for i in range(3):
+        for j in range(2): d.rectangle([cx+(i-1)*s*.5-s*.13,cy+j*s*.5-s*.12,cx+(i-1)*s*.5+s*.13,cy+j*s*.5+s*.14],fill=(190,204,228))
+def fullscreen(t):
+    L=fullbg().copy(); o,od=new(W,H)
+    for k in range(12):
+        an=k*np.pi/6+t*.1; od.polygon([(540,430),(540+1700*np.cos(an),430+1700*np.sin(an)),(540+1700*np.cos(an+.2),430+1700*np.sin(an+.2))],fill=(255,255,255,26))
+    L.alpha_composite(o)
+    c,cd=new(320,320); cd.ellipse([0,0,319,319],fill=AMBER,outline=WHITE,width=14); person(cd,160,168,92,NAVY); paste(L,shadowed(c,22,12,90),540,430,.5+.5*back((t-4.95)/.45),1)
+    im,dd=new(W,130); dd.text((540,65),"WHEN A BORROWER...",font=F("Black",82),fill=WHITE,stroke_width=5,stroke_fill=NAVY,anchor="mm"); q=eo((t-5.15)/.35); paste(L,im,540,680+40*(1-q),1,q)
+    for ti,y,ic,big,small in ((6.35,895,calendar,"MISSES","mortgage payments"),(8.3,1185,house,"CAN'T REPAY","the mortgage")):
+        if t<ti: continue
+        c,cd=new(940,250); rr(cd,[0,0,939,249],44,fill=WHITE); ic(cd,150,128,78,NAVY,*((WHITE,) if ic is house else ()))
+        cd.text((290,92),big,font=F("Black",88),fill=CORAL,anchor="lm"); cd.text((293,180),small,font=F("Bold",54),fill=NAVY,anchor="lm")
+        pop(c,225,195,(t-ti-.25)/.3,cross,40)
+        e=back((t-ti)/.45); paste(L,shadowed(c,22,12,100),540+700*(1-e)*(1 if ic is house else -1),y,1,eo((t-ti)/.2))
+    return L
 def endbg():
     yy,xx=np.mgrid[0:H,0:W].astype(np.float32); q=np.clip((yy/H*.8+xx/W*.2),0,1)[...,None]
     c=np.array([255,214,64],np.float32)*(1-q)+np.array([255,170,0],np.float32)*q
@@ -277,6 +301,8 @@ def frames(seg,only=None):
             B=Image.fromarray(fr).resize((W,H),Image.BICUBIC,box=((608-w2)/2,(1080-h2)/2,(608+w2)/2,(1080+h2)/2)).convert("RGBA"); B.alpha_composite(Image.new("RGBA",(W,H),NAVY+(12,)))
             out=1 if sp[3]>=b-.01 else eio((sp[3]-t)/.2); L=Image.blend(L,B,min(eo((t-sp[2])/.25),out))
         L.alpha_composite(GRAD)
+        if clip in FULL and FULL[clip][0]<=t<FULL[clip][1]:
+            u,v=FULL[clip]; L=Image.blend(L,fullscreen(t),min(eo((t-u)/.12),eio((v-t)/.22)))
         for e0,e1,cy,fn in els:
             if e0<=t<e1:
                 hard=e1>=b-.01 and seg!="c4"; al=eo((t-e0)/.3) if hard else fade(t,e0,e1)
