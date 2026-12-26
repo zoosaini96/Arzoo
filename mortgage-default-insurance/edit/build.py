@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 S = sys.argv[1]; SRC, BR, OUT = f"{S}/src", f"{S}/dl/broll", f"{S}/out"
 os.makedirs(OUT, exist_ok=True)
 W, H, FPS = 1080, 1920, 30
-NAVY=(11,37,69); AMBER=(255,183,3); GREEN=(32,178,120); WHITE=(255,255,255); CORAL=(235,87,87); GREY=(150,162,180); PALE=(232,236,242)
+NAVY=(12,54,134); AMBER=(255,196,0); GREEN=(16,190,118); WHITE=(255,255,255); CORAL=(246,72,78); GREY=(150,162,180); PALE=(232,236,242)
 F = functools.lru_cache(None)(lambda w, s: ImageFont.truetype(f"/usr/share/fonts/opentype/inter/Inter-{w}.otf", s))
 NAME, ROLE, PHONE = "Arju Saini", "Mortgage Advisor", "587-966-4725"
 
@@ -211,27 +211,32 @@ def zoom(clip,t):
         if a<=t<=b: q=(t-a)/(b-a); return x+(y-x)*(eio(q) if b-a<.5 else q)
     return k[-1][1]
 
-def endcard(t,bg,photo):   # t from 0
-    L=bg.copy(); d=ImageDraw.Draw(L)
-    paste(L,photo,540,520,.6+.4*back(t/.5),eo(t/.3))
+def endbg():
+    yy,xx=np.mgrid[0:H,0:W].astype(np.float32); q=np.clip((yy/H*.8+xx/W*.2),0,1)[...,None]
+    c=np.array([255,214,64],np.float32)*(1-q)+np.array([255,170,0],np.float32)*q
+    glow=np.exp(-(((xx-540)/620)**2+((yy-620)/620)**2))[...,None]*.75; c=c*(1-glow)+255*glow
+    return Image.fromarray(np.dstack([c,np.full((H,W,1),255)]).clip(0,255).astype(np.uint8))
+def endcard(t,bg):   # t from 0
+    L=bg.copy(); o=Image.new("RGBA",(W,H),(0,0,0,0)); od=ImageDraw.Draw(o)
+    for k in range(12):   # slow light rays behind the house
+        an=k*np.pi/6+t*.12; od.polygon([(540,520),(540+1500*np.cos(an),520+1500*np.sin(an)),(540+1500*np.cos(an+.22),520+1500*np.sin(an+.22))],fill=(255,255,255,60))
+    L.alpha_composite(o)
+    c,cd=new(400,400); cd.ellipse([0,0,399,399],fill=NAVY,outline=WHITE,width=16); house(cd,200,200,112,AMBER)
+    paste(L,shadowed(c,24,12,90),540,520,.6+.4*back(t/.5),eo(t/.3))
     def tx(y,s,f,c,a):
         im,dd=new(W,int(f.size*1.6)); dd.text((540,im.height/2),s,font=f,fill=c,anchor="mm"); p=(t-a)/.4; paste(L,im,540,y+40*(1-eo(p)),1,eo(p))
-    tx(860,NAME.upper(),F("Black",112),WHITE,.35); tx(965,ROLE,F("Bold",60),AMBER,.5)
+    tx(840,NAME.upper(),F("Black",124),NAVY,.35); tx(955,ROLE,F("ExtraBold",64),NAVY,.5); tx(1090,"CONTACT ME",F("Black",50),(196,24,40),.65)
     if t>.75:
-        c,cd=new(860,170); rr(cd,[0,0,859,169],85,fill=WHITE); cd.ellipse([18,18,152,152],fill=GREEN); phone(cd,85,85,42,WHITE); cd.text((495,87),PHONE,font=F("Black",84),fill=NAVY,anchor="mm")
-        paste(L,shadowed(c,22,12,120),540,1195,back((t-.75)/.45)*(1+.018*np.sin(max(0,t-1.5)*5)),1)
-    tx(1055,"CONTACT ME",F("ExtraBold",42),(205,216,234),.65)
-    tx(1360,"Questions about your mortgage? Call me today.",F("SemiBold",40),WHITE,1.1); return L
+        c,cd=new(900,184); rr(cd,[0,0,899,183],92,fill=NAVY,outline=WHITE,width=8); cd.ellipse([22,22,162,162],fill=GREEN); phone(cd,92,92,44,WHITE); cd.text((520,93),PHONE,font=F("Black",88),fill=WHITE,anchor="mm")
+        paste(L,shadowed(c,22,12,110),540,1220,back((t-.75)/.45)*(1+.018*np.sin(max(0,t-1.5)*5)),1)
+    tx(1390,"Questions about your mortgage? Call me today.",F("Bold",40),NAVY,1.1); return L
 
 def frames(seg,only=None):
     clip,a,b,flags=SEG[seg]; n=round((b-a)*FPS); f,nw,fx,ht=CLIPS[clip]; nh=nw*16//9
     if seg=="end":
-        fr=Image.fromarray(next(reader(f"{SRC}/{f}",14.9,1,nw,nh,GRADE))).resize((W,H),Image.LANCZOS)
-        bg=fr.resize((54,96)).filter(ImageFilter.GaussianBlur(3)).resize((W,H),Image.BICUBIC).convert("RGBA"); bg.alpha_composite(Image.new("RGBA",(W,H),NAVY+(215,)))
-        r=210; k=185; face=fr.crop((fx-k,ht-50,fx+k,ht-50+2*k)).resize((2*r*2,2*r*2),Image.LANCZOS).convert("RGBA"); m=Image.new("L",face.size,0); ImageDraw.Draw(m).ellipse([0,0,4*r-1,4*r-1],fill=255); face.putalpha(m)
-        ring,rd=new(4*r+48,4*r+48); rd.ellipse([0,0,4*r+47,4*r+47],fill=AMBER); ring.alpha_composite(face,(24,24)); photo=shadowed(ring.resize((2*r+24,2*r+24),Image.LANCZOS),24,12,140)
+        bg=endbg()
         for i in range(n):
-            if only is None or i in only: yield i,endcard(i/FPS,bg,photo)
+            if only is None or i in only: yield i,endcard(i/FPS,bg)
         return
     src=reader(f"{SRC}/{f}",a,n,nw,nh,GRADE); els=elements(clip,flags); br={}; cache={}
     for i in range(n):
@@ -239,14 +244,14 @@ def frames(seg,only=None):
         for spec in BROLL.get(clip,[]):
             if spec[2]<=t<spec[3]:
                 if spec not in br:
-                    fn=f"{BR}/{spec[0]}.mp4"; br[spec]=reader(fn,spec[1]+max(0,a-spec[2]),round((spec[3]-max(a,spec[2]))*FPS)+2,608,1080,f"fps=30,scale=1920:1080:flags=lanczos,crop=608:1080:{int(spec[4]*1920-304)}:0,eq=saturation=1.05:contrast=1.03")
+                    fn=f"{BR}/{spec[0]}.mp4"; br[spec]=reader(fn,spec[1]+max(0,a-spec[2]),round((spec[3]-max(a,spec[2]))*FPS)+2,608,1080,f"fps=30,scale=1920:1080:flags=lanczos,crop=608:1080:{int(spec[4]*1920-304)}:0,eq=saturation=1.2:contrast=1.04:gamma=1.22")
                 bro=(spec,next(br[spec]))
         if only is not None and i not in only: continue
         z=zoom(clip,t); k=nw/W; x0=min(max(fx-540/z,0),W-W/z); y0=min(max(ht-290/z,0),H-H/z)
         L=Image.fromarray(arr).resize((W,H),Image.BICUBIC,box=(x0*k,y0*k,(x0+W/z)*k,(y0+H/z)*k)).convert("RGBA")
         if bro:
             sp,fr=bro; q=(t-sp[2])/(sp[3]-sp[2]); zz=1.0+.08*q; w2,h2=608/zz,1080/zz
-            B=Image.fromarray(fr).resize((W,H),Image.BICUBIC,box=((608-w2)/2,(1080-h2)/2,(608+w2)/2,(1080+h2)/2)).convert("RGBA"); B.alpha_composite(Image.new("RGBA",(W,H),NAVY+(50,)))
+            B=Image.fromarray(fr).resize((W,H),Image.BICUBIC,box=((608-w2)/2,(1080-h2)/2,(608+w2)/2,(1080+h2)/2)).convert("RGBA"); B.alpha_composite(Image.new("RGBA",(W,H),NAVY+(12,)))
             out=1 if sp[3]>=b-.01 else eio((sp[3]-t)/.2); L=Image.blend(L,B,min(eo((t-sp[2])/.25),out))
         L.alpha_composite(GRAD)
         for e0,e1,cy,fn in els:
@@ -261,8 +266,8 @@ def frames(seg,only=None):
             if c0<=t<c1: im=pill(txt); paste(L,im,44+im.width/2,150)
         im=pill(f"{NAME}  |  {ROLE}",False,30); paste(L,im,W-44-im.width/2,150)
         yield i,L
-GRADE="fps=30,hqdn3d=1.5:1.5:4:4,colorbalance=rm=-.005:bm=.02:bh=.02,eq=contrast=1.05:saturation=1.12:brightness=.02:gamma=1.08,unsharp=5:5:.7"
-g=np.zeros((H,W,4),np.uint8); g[...,:3]=(6,14,30); y=np.arange(H); g[...,3]=(np.clip((y-1250)/670,0,1)*150)[:,None]; GRAD=Image.fromarray(g)
+GRADE="fps=30,hqdn3d=1.5:1.5:4:4,colorbalance=rm=-.005:bm=.02:bh=.02,eq=contrast=1.06:saturation=1.24:brightness=.03:gamma=1.28,unsharp=5:5:.7"
+g=np.zeros((H,W,4),np.uint8); g[...,:3]=(6,14,30); y=np.arange(H); g[...,3]=(np.clip((y-1300)/620,0,1)*70)[:,None]; GRAD=Image.fromarray(g)
 
 if __name__=="__main__":
     mode=sys.argv[2]; 
