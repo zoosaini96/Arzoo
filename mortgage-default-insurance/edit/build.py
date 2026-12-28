@@ -8,15 +8,16 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 S = sys.argv[1]; SRC, BR, OUT = f"{S}/src", f"{S}/dl/broll", f"{S}/out"
 os.makedirs(OUT, exist_ok=True)
 W, H, FPS = 1080, 1920, 30
-NAVY=(11,37,69); ACC=(12,54,134); NAMEC=(178,88,66); AMBER=(204,162,134); GREEN=(122,146,118); WHITE=(255,255,255); CORAL=(186,104,86); GREY=(168,158,150); PALE=(236,228,219); CREAM=(252,248,242); SUB=(74,94,124)
+NAVY=(11,37,69); YEL=(255,203,56); WHITE=(255,255,255); PALE=(236,228,219); CREAM=(252,248,242); SUB=(74,94,124)
 F = functools.lru_cache(None)(lambda w, s: ImageFont.truetype(f"{S}/dl/fonts/DMSerifDisplay-Regular.ttf" if w=="Serif" else f"/usr/share/fonts/opentype/inter/Inter-{w}.otf", s))
 NAME, ROLE, PHONE = "Arju Saini", "Mortgage Advisor", "587-966-4725"
 
 # clip: file, native size, face centre x and top of head (in 1080x1920 space)
 CLIPS = {"c1": ("c1.mp4", 720, 552, 405), "c2": ("c2.mov", 1080, 500, 390), "c3": ("c3.mov", 1080, 555, 442), "c4": ("c4.mp4", 720, 565, 455)}
 # segment: clip, local in, local out, flags
-SEG = {"c1a_hook": ("c1", 0.0, 5.0, "hook"), "c1a": ("c1", 0.0, 5.0, ""), "c1b": ("c1", 5.0, 17.3, ""), "c1c": ("c1", 17.3, 32.9, ""),
-       "c2": ("c2", 0.3, 5.0, ""), "c3": ("c3", 0.4, 2.1, ""), "c4": ("c4", 0.4, 16.7, ""), "end": ("c4", 16.7, 22.2, "")}
+SEG = {"c1a_hook": ("c1", 0.0, 5.0, "hook"), "c1a": ("c1", 0.0, 5.0, ""), "c1b": ("c1", 5.0, 17.0, ""), "c1c": ("c1", 17.3, 32.9, ""),
+       "c2": ("c2", 0.3, 5.0, ""), "c3": ("c3", 0.4, 2.1, ""), "c4": ("c4", 0.4, 6.4, ""),
+       "c5": (None, 0.1, 3.8, ""), "c6": (None, 0.3, 8.5, ""), "end": (None, 0.0, 6.0, "")}
 
 CAPS = {
  "c1": [(0,2.05,"*Mortgage default insurance*"),(2.05,2.75,"protects the *lender*"),(2.75,4.7,"against potential *financial losses*,"),
@@ -26,7 +27,7 @@ CAPS = {
         (24.75,26.2,"But on the other hand,"),(26.2,28.75,"when you make a *20% down payment*,"),(28.9,30.75,"you *don't need* to pay any"),(30.75,32.9,"*mortgage default insurance.*")],
  "c2": [(0.42,1.15,"Hi everyone! 👋"),(1.15,2.75,"In today's video, we'll talk about"),(2.75,4.95,"*mortgage default insurance.*")],
  "c3": [(0.5,2.1,"But here's something *interesting...*")],
- "c4": [(0.42,1.65,"On *insured mortgages*,"),(1.65,4.1,"lenders often offer a *lower interest rate*"),(4.1,6.3,"compared to *uninsured mortgages*."),
+ "c4": [(0.42,1.65,"On *insured mortgages*,"),(1.65,4.1,"lenders often offer a *lower interest rate*"),(4.1,6.5,"compared to *uninsured mortgages*."),
         (6.75,8.9,"So remember: a *bigger down payment*"),(8.9,11.3,"doesn't always mean a *lower interest rate*."),
         (11.55,14.0,"Always compare your *overall mortgage cost*"),(14.0,15.6,"before making *any decision*."),(15.8,16.7,"*Thank you!*")]}
 CHAP = {"c1": [(0,17.3,"WHAT IS IT?"),(17.3,99,"DO YOU NEED IT?")], "c2": [(0,99,"TODAY'S TOPIC")], "c3": [(0,99,"DID YOU KNOW?")], "c4": [(0,6.6,"DID YOU KNOW?"),(6.6,99,"MY ADVICE")]}
@@ -35,7 +36,7 @@ ZOOM = {"c1": [(0,1.16),(4.6,1.22),(4.94,1.34),(10.6,1.38),(10.95,1.16),(17.2,1.
         "c2": [(0.3,1.18),(5.0,1.28)], "c3": [(0.4,1.22),(2.1,1.42)],
         "c4": [(0.4,1.16),(6.4,1.22),(6.75,1.36),(11.3,1.40),(11.6,1.18),(16.7,1.3)]}
 # full-screen B-roll: file, source start, local in/out, crop centre
-BROLL = {"c2": [("24945",0.5,2.75,5.0,0.8)], "c4": [("24945",5.0,12.2,15.6,0.25)]}
+BROLL = {"c2": [("24945",0.5,2.75,5.0,0.8)]}
 
 def clamp(x): return min(max(x,0),1)
 def eo(x): return 1-(1-clamp(x))**3
@@ -61,12 +62,7 @@ def new(w,h): im=Image.new("RGBA",(w,h),(0,0,0,0)); return im,ImageDraw.Draw(im)
 def line(d,pts,col,w):
     d.line(pts,fill=col,width=w,joint="curve")
     for x,y in (pts[0],pts[-1]): d.ellipse([x-w/2,y-w/2,x+w/2,y+w/2],fill=col)
-def tick(d,cx,cy,r,bg=GREEN):
-    d.ellipse([cx-r,cy-r,cx+r,cy+r],fill=bg); line(d,[(cx-r*.42,cy+r*.04),(cx-r*.1,cy+r*.36),(cx+r*.45,cy-r*.32)],WHITE,max(4,int(r/4.5)))
-def cross(d,cx,cy,r,bg=CORAL):
-    d.ellipse([cx-r,cy-r,cx+r,cy+r],fill=bg); k=r*.36
-    line(d,[(cx-k,cy-k),(cx+k,cy+k)],WHITE,max(4,int(r/4.5))); line(d,[(cx-k,cy+k),(cx+k,cy-k)],WHITE,max(4,int(r/4.5)))
-def house(d,cx,cy,s,col,door=NAVY):
+def house(d,cx,cy,s,col,door=CREAM):
     d.polygon([(cx,cy-s),(cx-s,cy-s*.05),(cx+s,cy-s*.05)],fill=col); d.rectangle([cx-s*.7,cy-s*.1,cx+s*.7,cy+s*.8],fill=col); d.rectangle([cx-s*.18,cy+s*.3,cx+s*.18,cy+s*.8],fill=door)
 def bank(d,cx,cy,s,col):
     d.polygon([(cx,cy-s),(cx-s,cy-s*.4),(cx+s,cy-s*.4)],fill=col)
@@ -94,7 +90,9 @@ def caption(text):
     bw=int(max(tw(l) for l in lines))+88; im,d=new(bw,76*len(lines)+44); rr(d,[0,0,bw-1,im.height-1],30,fill=CREAM+(238,))
     for i,ln in enumerate(lines):
         x=(bw-tw(ln))/2
-        for w,h in ln: d.text((x,60+i*76),w,font=f,fill=ACC if h else NAVY,anchor="lm"); x+=f.getlength(w+" ")
+        for k,(w,h) in enumerate(ln):
+            if h: d.rectangle([x-3,62+i*76,x+f.getlength(w+" " if k+1<len(ln) and ln[k+1][1] else w)+3,86+i*76],fill=YEL)
+            d.text((x,60+i*76),w,font=f,fill=NAVY,anchor="lm"); x+=f.getlength(w+" ")
     return shadowed(im,14,5,45)
 
 def panel(title,ph,pw=920):
@@ -105,17 +103,17 @@ def pop(im,x,y,p,fn,r):
 def pilltext(im,cx,cy,txt,col,p,size=46):
     if p<=0: return
     f=F("SemiBold",size); w=int(f.getlength(txt))+70; c,d=new(w,int(size*1.8)); rr(d,[0,0,w-1,c.height-1],c.height//2,fill=col)
-    d.text((w/2,c.height/2),txt,font=f,fill=WHITE,anchor="mm"); paste_on(im,c,cx,cy,back(p))
+    d.text((w/2,c.height/2),txt,font=f,fill=YEL if col==NAVY else NAVY,anchor="mm"); paste_on(im,c,cx,cy,back(p))
 def paste_on(im,c,cx,cy,s):
     c=c.resize((max(1,int(c.width*s)),max(1,int(c.height*s))),Image.BICUBIC); im.alpha_composite(c,(max(0,int(cx-c.width/2)),max(0,int(cy-c.height/2))))
 
 def title_card(kicker,l1,l2):
     im,d=new(900,330); rr(d,[0,0,899,329],44,fill=CREAM+(246,)); d.text((450,66),kicker,font=F("Medium",34),fill=SUB,anchor="mm")
-    d.text((450,150),l1,font=F("Serif",88),fill=NAVY,anchor="mm"); d.text((450,248),l2,font=F("Serif",88),fill=ACC,anchor="mm"); return im
+    d.text((450,150),l1,font=F("Serif",88),fill=NAVY,anchor="mm"); q=F("Serif",88).getlength(l2)/2+10; d.rectangle([450-q,254,450+q,288],fill=YEL); d.text((450,248),l2,font=F("Serif",88),fill=NAVY,anchor="mm"); return im
 def protect(t):
     im,d=new(900,340); rr(d,[0,0,899,339],44,fill=CREAM+(246,)); s=eo((t-2.35)/.4)
-    if s>.05: shield(d,200,170,112*s,GREEN); bank(d,200,162,54*s,CREAM)
-    d.text((370,130),"Protects the lender",font=F("Serif",54),fill=NAVY,anchor="lm"); d.text((372,212),"from financial loss",font=F("Medium",44),fill=ACC,anchor="lm"); return im
+    if s>.05: shield(d,200,170,112*s,NAVY); bank(d,200,162,54*s,YEL)
+    d.text((370,130),"Protects the lender",font=F("Serif",54),fill=NAVY,anchor="lm"); d.text((372,212),"from financial loss",font=F("Medium",44),fill=NAVY,anchor="lm"); return im
 def rows(title,items,t,icon):
     im,d=panel(title,130+104*len(items)+14)
     for i,(txt,ti) in enumerate(items):
@@ -124,51 +122,33 @@ def rows(title,items,t,icon):
         d.text((156,y),txt,font=F("Medium",46),fill=NAVY if on else (176,192,214),anchor="lm")
         pop(im,88,y,(t-ti)/.3,icon,36)
     return im
-def who(t):
-    im,d=new(920,400); rr(d,[0,0,919,399],44,fill=CREAM+(246,)); d.line([(460,60),(460,340)],fill=PALE,width=4)
-    for i,(ti,q,a,ic,col) in enumerate(((12.2,"Who's protected?","Lender",bank,GREEN),(13.46,"Who pays?","Borrower",person,CORAL))):
-        x=230+i*460; on=t>=ti; d.text((x,70),q,font=F("Medium",38),fill=SUB,anchor="mm"); ic(d,x,195,62,col if on else PALE)
-        if on: d.text((x,322),a,font=F("Serif",66),fill=NAVY,anchor="mm")
-    return im
 def meter(t):     # down payment meter with 20% threshold
     im,d=panel("Your down payment",470)
     if t<24.6: v=5*eo((t-18.1)/.45)+5*eo((t-19.0)/.45)
     else: v=10+10*eo((t-26.4)/.8)
-    ok=v>=19.9; col=GREEN if ok else (AMBER if v>0 else GREY)
+    ok=v>=19.9; col=NAVY if ok else YEL
     d.text((60,182),f"{v:.0f}%",font=F("Serif",124),fill=NAVY,anchor="lm"); house(d,800,188,70,col)
     x0,x1=60,860; X=lambda q:x0+(x1-x0)*q/25; rr(d,[x0,270,x1,316],23,fill=PALE)
     if v>1.5: rr(d,[x0,270,X(v),316],23,fill=col)
     d.line([(X(20),252),(X(20),334)],fill=NAVY,width=6); d.text((X(20)-14,238),"20%",font=F("ExtraBold",32),fill=NAVY,anchor="rm")
-    if 22.0<=t<26.4: pilltext(im,460,400,"Insurance generally required",CORAL,(t-22.0)/.35 if t<25 else 1-(t-26.1)/.3,40)
-    if t>=29.0: pilltext(im,460,400,"Insurance not required",GREEN,(t-29.0)/.35,44)
+    if 22.0<=t<26.4: pilltext(im,460,400,"Insurance generally required",YEL,(t-22.0)/.35 if t<25 else 1-(t-26.1)/.3,40)
+    if t>=29.0: pilltext(im,460,400,"Insurance not required",NAVY,(t-29.0)/.35,44)
     return im
 def rates(t):
     im,d=panel("Interest rate",440)
-    for i,(lab,fr,col,ti,tag) in enumerate((("Insured mortgage",.55,GREEN,.9,"often lower"),("Uninsured mortgage",.88,CORAL,4.5,"often higher"))):
+    for i,(lab,fr,col,ti,tag) in enumerate((("Insured mortgage",.55,NAVY,.9,"often lower"),("Uninsured mortgage",.88,YEL,4.5,"often higher"))):
         y=128+i*132; p=eo((t-ti)/.7); d.text((60,y+22),lab,font=F("Medium",42),fill=NAVY,anchor="lm"); rr(d,[60,y+56,860,y+100],22,fill=PALE)
         if p>.08: rr(d,[60,y+56,60+800*fr*p,y+100],22,fill=col)
         tt=2.4 if i==0 else ti+.4
-        if t>=tt: d.text((860,y+22),tag,font=F("SemiBold",38),fill=ACC,anchor="rm")
+        if t>=tt: d.text((860,y+22),tag,font=F("SemiBold",38),fill=NAVY,anchor="rm")
     d.text((460,408),"Illustration only. Actual rates vary.",font=F("Medium",28),fill=SUB,anchor="mm"); return im
-def noteq(t):
-    im,d=new(940,400); s=[back((t-a)/.35) for a in (7.6,9.3,9.9)]
-    for i,(x,a,b,col) in enumerate(((0,"Bigger","down payment",GREEN),(520,"Lower","interest rate",AMBER))):
-        if s[i*2]>.05:
-            c,cd=new(420,330); rr(cd,[0,0,419,329],40,fill=CREAM+(246,)); up=i==0; m=210; y=85
-            cd.polygon([(m,y-50),(m-52,y+8),(m+52,y+8)] if up else [(m,y+50),(m-52,y-8),(m+52,y-8)],fill=col); cd.rectangle([m-20,y,m+20,y+48] if up else [m-20,y-48,m+20,y],fill=col)
-            cd.text((210,200),a,font=F("Serif",76),fill=NAVY,anchor="mm"); cd.text((210,268),b,font=F("Medium",40),fill=SUB,anchor="mm"); paste_on(im,c,x+210,170,s[i*2])
-    if s[1]>.05:
-        c,cd=new(170,170); cd.ellipse([4,4,166,166],fill=CORAL,outline=WHITE,width=8); 
-        for yy in (68,102): line(cd,[(50,yy),(120,yy)],WHITE,13)
-        line(cd,[(108,44),(62,126)],WHITE,13); paste_on(im,c,470,170,s[1])
-    pilltext(im,470,352,"Not always",CORAL,(t-9.5)/.35,46); return im
 def lower_third(t,a):
-    im,d=new(620,180); rr(d,[0,0,619,179],40,fill=CREAM+(246,)); d.text((310,74),NAME,font=F("Serif",74),fill=NAMEC,anchor="mm"); d.text((310,136),ROLE,font=F("Medium",38),fill=NAMEC,anchor="mm"); return im
+    im,d=new(620,190); rr(d,[0,0,619,189],40,fill=NAVY); d.text((310,78),NAME,font=F("Serif",78),fill=YEL,anchor="mm"); d.text((310,143),ROLE,font=F("Medium",38),fill=CREAM,anchor="mm"); return im
 def didyou():
-    im,d=new(660,150); rr(d,[0,0,659,149],75,fill=CREAM+(246,)); d.text((330,74),"Did you know?",font=F("Serif",72),fill=NAVY,anchor="mm"); return im
+    im,d=new(660,150); rr(d,[0,0,659,149],75,fill=CREAM+(246,)); d.rectangle([105,82,555,110],fill=YEL); d.text((330,74),"Did you know?",font=F("Serif",72),fill=NAVY,anchor="mm"); return im
 @functools.lru_cache(None)
 def pill(text,dot=True,fs=30):
-    f=F("Medium",fs); w=int(f.getlength(text)); im,d=new(w+56,60); rr(d,[0,0,im.width-1,59],30,fill=CREAM+(225,)); d.text((28,30),text,font=f,fill=NAMEC,anchor="lm"); return im
+    f=F("Medium",fs); w=int(f.getlength(text)); im,d=new(w+56,60); rr(d,[0,0,im.width-1,59],30,fill=NAVY); d.text((28,30),text,font=f,fill=YEL,anchor="lm"); return im
 # element list: clip -> (in, out, centre y, builder, dynamic?)
 C1T=title_card("Explained in 60 seconds","Mortgage","Default Insurance"); C2T=title_card("Today's topic","Mortgage","Default Insurance"); DYK=didyou()
 def elements(clip,flags):
@@ -177,7 +157,7 @@ def elements(clip,flags):
           (17.7,32.9,1140,meter)]
     if clip=="c2": return [(0.55,2.7,1170,lambda t:lower_third(t,.55)),(2.8,5.0,1060,lambda t:C2T)]
     if clip=="c3": return [(0.6,2.1,1150,lambda t:DYK)]
-    return [(0.6,6.5,1150,rates),(7.55,11.4,1150,noteq),(11.7,15.65,1140,lambda t:rows("Compare the overall cost",[("Interest rate",12.56),("Insurance premium",13.08),("Down payment",13.52)],t,tick))]
+    return [(0.6,9.0,1150,rates)]
 
 def reader(path,ss,n,w,h,vf):
     p=subprocess.Popen(["ffmpeg","-v","error","-threads","2","-ss",f"{ss:.4f}","-i",path,"-vf",vf,"-frames:v",str(n),"-f","rawvideo","-pix_fmt","rgb24","-"],stdout=subprocess.PIPE)
@@ -215,7 +195,7 @@ def beauty(L):
     f=Y2+(f-Y2)*(1+.10*M)                                     # keep skin warm under white light
     bl=cv2.GaussianBlur(np.clip(sm.astype(np.float32)/255-.78,0,1),(0,0),8); f=f+(1-np.clip(f,0,1))*.25*cv2.resize(bl,(W,H))*sh[...,None]
     return Image.fromarray((np.clip(f,0,1)*255).astype(np.uint8)).convert("RGBA")
-FULL={"c1":(4.86,17.25)}   # full-screen graphic, presenter hidden
+FULL={"c1":(4.86,17.3)}   # full-screen graphic, presenter hidden
 @functools.lru_cache(None)
 def fullbg():
     q=np.clip(YY/H,0,1)[...,None]; c=np.array([253,250,245],np.float32)*(1-q)+np.array([243,233,223],np.float32)*q
@@ -225,40 +205,62 @@ def calendar(d,cx,cy,s,col):
     for x in (-.5,.5): rr(d,[cx+x*s-s*.1,cy-s*1.05,cx+x*s+s*.1,cy-s*.55],int(s*.1),fill=col)
     for i in range(3):
         for j in range(2): d.rectangle([cx+(i-1)*s*.5-s*.13,cy+j*s*.5-s*.12,cx+(i-1)*s*.5+s*.13,cy+j*s*.5+s*.14],fill=(190,204,228))
+def ptext(L,y,s,f,a,t,mark=False,out=1,c=NAVY):
+    """centred line that fades up; key phrases get a yellow marker that draws in"""
+    q=eo((t-a)/.5)
+    if q<=0: return
+    im,d=new(W,int(f.size*1.7)); m=im.height/2; w=f.getlength(s)
+    if mark: x=540-w/2-12; d.rectangle([x,m+f.size*.08,x+(w+24)*eo((t-a-.1)/.5),m+f.size*.42],fill=YEL)
+    d.text((540,m),s,font=f,fill=c,anchor="mm"); paste(L,im,540,y+24*(1-q),1,q*out)
+def rule(L,y,a,t,out=1):
+    q=eo((t-a)/.5)
+    if q>.02: im,d=new(int(140*q)+2,7); d.rectangle([0,0,im.width,7],fill=YEL); paste(L,im,540,y,1,out)
 def fullscreen(t):
-    L=fullbg().copy(); page2=t>=10.86; out=1 if page2 else eio((10.86-t)/.22)
-    def tx(y,s,f,c,a):
-        im,dd=new(W,int(f.size*1.7)); dd.text((540,im.height/2),s,font=f,fill=c,anchor="mm"); q=eo((t-a)/.5); paste(L,im,540,y+24*(1-q),1,q*out)
-    def rule(y,a):
-        q=eo((t-a)/.5)
-        if q>.02: im,d=new(int(140*q)+2,5); d.rectangle([0,0,im.width,5],fill=AMBER); paste(L,im,540,y,1,out)
-    def icon(fn,y,s,c,a):
-        im,d=new(260,260); fn(d,130,130 if fn is bank else 112,s,c); q=eo((t-a)/.5); paste(L,im,540,y+24*(1-q),1,q)
+    L=fullbg().copy(); page2=t>=10.86; out=1 if page2 else eio((10.86-t)/.22); big=F("Serif",124); med=F("Medium",54)
+    def icon(f,y,s,c,a):
+        im,d=new(260,260); f(d,130,130 if f is bank else 112,s,c); q=eo((t-a)/.5); paste(L,im,540,y+24*(1-q),1,q)
     if not page2:
-        tx(520,"When a borrower",F("Serif",104),NAVY,4.95); rule(630,5.2)
-        for ti,y,big,small in ((6.35,790,"misses","their mortgage payments"),(8.3,1080,"can't repay","their mortgage")):
-            tx(y,big,F("Serif",120),ACC,ti); tx(y+112,small,F("Medium",50),NAVY,ti+.15)
+        ptext(L,520,"When a borrower",F("Serif",104),4.95,t,out=out); rule(L,630,5.2,t,out)
+        for ti,y,b,sm in ((6.35,790,"misses","their mortgage payments"),(8.3,1080,"can't repay","their mortgage")):
+            ptext(L,y,b,big,ti,t,True,out); ptext(L,y+115,sm,F("Medium",50),ti+.15,t,out=out)
     else:
-        tx(370,"This insurance protects",F("Medium",54),NAVY,10.95); icon(bank,540,88,GREEN,12.1); tx(735,"the lender",F("Serif",124),ACC,12.2)
-        rule(858,13.0)
-        icon(person,1048,84,CORAL,13.2); tx(1235,"the borrower",F("Serif",124),ACC,13.3); tx(1352,"pays the insurance premium",F("Medium",54),NAVY,15.0)
+        ptext(L,370,"This insurance protects",med,10.95,t); icon(bank,540,88,NAVY,12.1); ptext(L,735,"the lender",big,12.2,t,True); rule(L,865,13.0,t)
+        icon(person,1055,84,NAVY,13.2); ptext(L,1240,"the borrower",big,13.3,t,True); ptext(L,1360,"pays the insurance premium",med,15.0,t)
+    return L
+# spoken-word pages: each line is (y, size, marked, [(word, time)...])
+WORDS={"c5":[(700,100,False,[("Now,",.2),("let's",.6),("understand",1.05)]),(860,100,False,[("when",1.6),("this",1.92),("insurance",2.15)]),(1035,132,True,[("actually",2.55),("applies.",3.0)])],
+ "c6":[(500,84,False,[("So",.45),("knowing",.95),("how",1.35)]),(630,78,True,[("mortgage",1.62),("default",2.02),("insurance",2.5)]),(760,84,False,[("works",2.9)]),
+       (900,84,False,[("can",3.55),("help",3.88),("you",4.16),("better",4.34)]),(1030,84,False,[("understand",4.64),("and",5.2),("make",5.48)]),(1165,96,True,[("more",5.72),("confident",5.98)]),(1300,96,True,[("decisions",6.5)]),(1440,84,False,[("when",6.98),("buying",7.3),("a",7.62),("home.",7.86)])]}
+def words(clip,t):
+    L=fullbg().copy()
+    for y,sz,mark,ws in WORDS[clip]:
+        f=F("Serif",sz); x=540-f.getlength(" ".join(w for w,_ in ws))/2
+        for i,(w,a) in enumerate(ws):
+            wd=f.getlength(w); adv=f.getlength(w+" "); q=eo((t-a)/.28)
+            if q>0:
+                im,d=new(int(adv)+40,int(sz*1.7)); m=im.height/2
+                if mark: d.rectangle([20-(8 if i==0 else 0),m+sz*.08,20+(adv if i+1<len(ws) else wd+8),m+sz*.42],fill=YEL)
+                d.text((20,m),w,font=f,fill=NAVY,anchor="lm"); paste(L,im,x-20+im.width/2,y+16*(1-q),1,q)
+            x+=adv
     return L
 def endbg(): return fullbg()
 def endcard(t,bg):
-    L=bg.copy()
-    def tx(y,s,f,c,a):
-        im,dd=new(W,int(f.size*1.7)); dd.text((540,im.height/2),s,font=f,fill=c,anchor="mm"); q=eo((t-a)/.5); paste(L,im,540,y+24*(1-q),1,q)
-    if t>.05: im,d=new(200,200); house(d,100,105,78,AMBER,CREAM); paste(L,im,540,520,1,eo(t/.5))
-    tx(740,NAME,F("Serif",150),NAMEC,.2); tx(872,ROLE,F("Medium",56),NAMEC,.4)
-    if t>.6: q=eo((t-.6)/.5); ImageDraw.Draw(L).line([(540-70*q,965),(540+70*q,965)],fill=AMBER,width=5)
-    tx(1070,"Contact me",F("Medium",44),SUB,.7); tx(1165,PHONE,F("SemiBold",92),NAVY,.85); return L
+    L=bg.copy(); ptext(L,520,"Thank you",F("Serif",188),.1,t,True); q=eo((t-.7)/.5)
+    im,d=new(760,300); rr(d,[0,0,759,299],50,fill=NAVY); d.text((380,122),NAME,font=F("Serif",128),fill=YEL,anchor="mm"); d.text((380,229),ROLE,font=F("Medium",54),fill=CREAM,anchor="mm"); paste(L,im,540,880+24*(1-q),1,q)
+    ptext(L,1140,"Contact me",F("Medium",46),1.1,t,c=SUB); ptext(L,1235,PHONE,F("SemiBold",96),1.25,t); return L
 def frames(seg,only=None):
-    clip,a,b,flags=SEG[seg]; n=round((b-a)*FPS); f,nw,fx,ht=CLIPS[clip]; nh=nw*16//9
+    clip,a,b,flags=SEG[seg]; n=round((b-a)*FPS)
+    if seg in WORDS:
+        for i in range(n):
+            if only is None or i in only:
+                L=words(seg,a+i/FPS); paste(L,pill(f"{NAME}  ·  {ROLE}",False,30),540,150); yield i,L
+        return
     if seg=="end":
         bg=endbg()
         for i in range(n):
             if only is None or i in only: yield i,endcard(i/FPS,bg)
         return
+    f,nw,fx,ht=CLIPS[clip]; nh=nw*16//9
     src=reader(f"{SRC}/{f}",a,n,nw,nh,GRADE); els=elements(clip,flags); br={}; cache={}
     for i in range(n):
         t=a+i/FPS; arr=next(src); bro=None
@@ -276,10 +278,10 @@ def frames(seg,only=None):
             out=1 if sp[3]>=b-.01 else eio((sp[3]-t)/.2); L=Image.blend(L,B,min(eo((t-sp[2])/.25),out))
         L.alpha_composite(GRAD)
         if clip in FULL and FULL[clip][0]<=t<FULL[clip][1]:
-            u,v=FULL[clip]; L=Image.blend(L,fullscreen(t),min(eo((t-u)/.12),eio((v-t)/.22)))
+            u,v=FULL[clip]; L=Image.blend(L,fullscreen(t),eo((t-u)/.12))
         for e0,e1,cy,fn in els:
             if e0<=t<e1:
-                hard=e1>=b-.01 and seg!="c4"; al=eo((t-e0)/.3) if hard else fade(t,e0,e1)
+                hard=e1>=b-.01; al=eo((t-e0)/.3) if hard else fade(t,e0,e1)
                 if e0==0: al=1
                 im=fn(t); sh=shadowed(im,22,8,50); p=1 if e0==0 else (t-e0)/.4
                 paste(L,sh,540,cy+70*(1-eo(p)),.9+.1*back(p),al)
