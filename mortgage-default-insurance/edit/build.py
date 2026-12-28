@@ -23,7 +23,7 @@ CAPS = {
  "c1": [(0,2.05,"*Mortgage default insurance*"),(2.05,2.75,"protects the *lender*"),(2.75,4.7,"against potential *financial losses*,"),
         (4.94,6.42,"mainly in cases where a borrower"),(6.42,7.95,"*misses* their mortgage payments"),(7.95,10.5,"or is *unable to repay* their mortgage."),
         (10.95,12.9,"This insurance protects the *lender*,"),(12.9,15.05,"but the *borrower* is responsible"),(15.05,16.75,"for *paying the insurance premium.*"),
-        (17.6,20.5,"So when you make a *5% or 10%* down payment,"),(20.7,22.5,"you *generally* have to pay"),(22.5,24.5,"*mortgage default insurance.*"),
+        (17.6,20.5,"So when you make a *5% or 10%* down payment,"),(20.7,22.5,"you *generally* have to pay"),(22.5,24.75,"*mortgage default insurance.*"),
         (24.75,26.2,"But on the other hand,"),(26.2,28.75,"when you make a *20% down payment*,"),(28.9,30.75,"you *don't need* to pay any"),(30.75,32.9,"*mortgage default insurance.*")],
  "c2": [(0.42,1.15,"Hi everyone! 👋"),(1.15,2.75,"In today's video, we'll talk about"),(2.75,4.95,"*mortgage default insurance.*")],
  "c3": [(0.5,2.1,"But here's something *interesting...*")],
@@ -32,7 +32,7 @@ CAPS = {
         (11.55,14.0,"Always compare your *overall mortgage cost*"),(14.0,15.6,"before making *any decision*."),(15.8,16.7,"*Thank you!*")]}
 CHAP = {"c1": [(0,17.3,"WHAT IS IT?"),(17.3,99,"DO YOU NEED IT?")], "c2": [(0,99,"TODAY'S TOPIC")], "c3": [(0,99,"DID YOU KNOW?")], "c4": [(0,6.6,"DID YOU KNOW?"),(6.6,99,"MY ADVICE")]}
 # zoom keyframes (time, zoom): eased moves between them
-ZOOM = {"c1": [(0,1.16),(4.6,1.22),(4.94,1.34),(10.6,1.38),(10.95,1.16),(17.2,1.22),(17.5,1.34),(24.5,1.38),(24.8,1.16),(32.9,1.26)],
+ZOOM = {"c1": [(0,1.16),(4.6,1.22),(4.94,1.34),(10.6,1.38),(10.95,1.16),(17.2,1.22),(17.5,1.34),(24.299,1.38),(24.3,1.16),(32.9,1.26)],
         "c2": [(0.3,1.18),(5.0,1.28)], "c3": [(0.4,1.22),(2.1,1.42)],
         "c4": [(0.4,1.16),(6.4,1.22),(6.75,1.36),(11.3,1.40),(11.6,1.18),(16.7,1.3)]}
 # full-screen B-roll: file, source start, local in/out, crop centre
@@ -269,6 +269,7 @@ def frames(seg,only=None):
                 if spec not in br:
                     fn=f"{BR}/{spec[0]}.mp4"; br[spec]=reader(fn,spec[1]+max(0,a-spec[2]),round((spec[3]-max(a,spec[2]))*FPS)+2,608,1080,f"fps=30,scale=1920:1080:flags=lanczos,crop=608:1080:{int(spec[4]*1920-304)}:0,eq=saturation=1.2:contrast=1.05:gamma=1.42")
                 bro=(spec,next(br[spec]))
+        if seg=="c1c" and 24.299<=t<24.499: continue   # drawn-out 'hai' tightened
         if only is not None and i not in only: continue
         z=zoom(clip,t); k=nw/W; x0=min(max(fx-540/z,0),W-W/z); y0=min(max(ht-290/z,0),H-H/z)
         L=Image.fromarray(arr).resize((W,H),Image.BICUBIC,box=(x0*k,y0*k,(x0+W/z)*k,(y0+H/z)*k)); L=beauty(L)
