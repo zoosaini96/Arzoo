@@ -157,7 +157,7 @@ def elements(clip,flags):
           (17.7,32.9,1140,meter)]
     if clip=="c2": return [(0.55,2.7,1170,lambda t:lower_third(t,.55)),(2.8,5.0,1060,lambda t:C2T)]
     if clip=="c3": return [(0.6,2.1,1150,lambda t:DYK)]
-    return [(0.6,9.0,1150,rates)]
+    return [(0.6,4.12,1150,rates)]
 
 def reader(path,ss,n,w,h,vf):
     p=subprocess.Popen(["ffmpeg","-v","error","-threads","2","-ss",f"{ss:.4f}","-i",path,"-vf",vf,"-frames:v",str(n),"-f","rawvideo","-pix_fmt","rgb24","-"],stdout=subprocess.PIPE)
@@ -195,7 +195,7 @@ def beauty(L):
     f=Y2+(f-Y2)*(1+.10*M)                                     # keep skin warm under white light
     bl=cv2.GaussianBlur(np.clip(sm.astype(np.float32)/255-.78,0,1),(0,0),8); f=f+(1-np.clip(f,0,1))*.25*cv2.resize(bl,(W,H))*sh[...,None]
     return Image.fromarray((np.clip(f,0,1)*255).astype(np.uint8)).convert("RGBA")
-FULL={"c1":(4.86,17.3)}   # full-screen graphic, presenter hidden
+FULL={"c1":(4.86,17.3),"c4":(4.08,9.0)}   # full-screen graphic, presenter hidden
 @functools.lru_cache(None)
 def fullbg():
     q=np.clip(YY/H,0,1)[...,None]; c=np.array([253,250,245],np.float32)*(1-q)+np.array([243,233,223],np.float32)*q
@@ -227,6 +227,11 @@ def fullscreen(t):
         ptext(L,370,"This insurance protects",med,10.95,t); icon(bank,540,88,NAVY,12.1); ptext(L,735,"the lender",big,12.2,t,True); rule(L,865,13.0,t)
         icon(person,1055,84,NAVY,13.2); ptext(L,1240,"the borrower",big,13.3,t,True); ptext(L,1360,"pays the insurance premium",med,15.0,t)
     return L
+def ratepage(t):
+    L=fullbg().copy(); med=F("Medium",60); big=F("Serif",124)
+    ptext(L,560,"Insured mortgages",med,3.9,t); ptext(L,690,"lower rate",big,4.0,t,True); rule(L,840,4.5,t)
+    ptext(L,980,"compared to uninsured mortgages",F("Medium",54),4.6,t); ptext(L,1110,"higher rate",big,5.0,t,True)
+    ptext(L,1290,"Often the case. Actual rates vary.",F("Medium",36),5.0,t,c=SUB); return L
 # spoken-word pages: each line is (y, size, marked, [(word, time)...])
 WORDS={"c5":[(700,100,False,[("Now,",.2),("let's",.6),("understand",1.05)]),(860,100,False,[("when",1.6),("this",1.92),("insurance",2.15)]),(1035,132,True,[("actually",2.55),("applies.",3.0)])],
  "c6":[(500,84,False,[("So",.45),("knowing",.95),("how",1.35)]),(630,78,True,[("mortgage",1.62),("default",2.02),("insurance",2.5)]),(760,84,False,[("works",2.9)]),
@@ -279,7 +284,7 @@ def frames(seg,only=None):
             out=1 if sp[3]>=b-.01 else eio((sp[3]-t)/.2); L=Image.blend(L,B,min(eo((t-sp[2])/.25),out))
         L.alpha_composite(GRAD)
         if clip in FULL and FULL[clip][0]<=t<FULL[clip][1]:
-            u,v=FULL[clip]; L=Image.blend(L,fullscreen(t),eo((t-u)/.12))
+            u,v=FULL[clip]; L=Image.blend(L,(ratepage if clip=="c4" else fullscreen)(t),eo((t-u)/.12))
         for e0,e1,cy,fn in els:
             if e0<=t<e1:
                 hard=e1>=b-.01; al=eo((t-e0)/.3) if hard else fade(t,e0,e1)
