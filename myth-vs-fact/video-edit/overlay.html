@@ -20,7 +20,7 @@ const wipe=(t,c)=>{const p=(t-c+.26)/.52;if(p<=0||p>=1)return'';const x=-1700+p*
 const PT=['Self-employed people cannot get a mortgage','You need a 20% down payment to buy a house','You can only get a mortgage from your own bank','Your car loan payment can affect how much mortgage you qualify for','You can get a mortgage even if you work part-time','Property taxes, heating & condo fees affect what you qualify for']
 const bg=a=>`<div style="inset:0;background:radial-gradient(circle at 50% 32%,#1d4c86,#0b2545 72%)"></div>`+[[-90,700,420],[760,560,480],[330,820,300]].map(([x,y,s])=>`<div style="left:${x}px;top:${y-a*14}px;opacity:.05">${house(s,'#fff')}</div>`).join('')
 const F=q=>q.hold?.24:0   // short answers: the line drops into its box sooner
-function board(t){const i0=bk((t-D.Q.find(q=>t<q.end).a0)/.35);return['MYTH','FACT'].map((v,k)=>{const M=!k,c=M?'#5e0808':'#0d3b1e',ic=M?'#8b0c0c':'#2f6f22',qs=D.Q.filter(q=>q.v==v),lit=Math.max(0,...qs.map(q=>t>q.V+.64-F(q)&&t<q.V+1.5-F(q)?1-(t-q.V-.64+F(q))/.86:0))
+function board(t){const i0=bk((t-D.Q.find(q=>t<q.end).a0+(t<D.Q[0].end?.06:0))/(t<D.Q[0].end?.5:.35));return['MYTH','FACT'].map((v,k)=>{const M=!k,c=M?'#5e0808':'#0d3b1e',ic=M?'#8b0c0c':'#2f6f22',qs=D.Q.filter(q=>q.v==v),lit=Math.max(0,...qs.map(q=>t>q.V+.64-F(q)&&t<q.V+1.5-F(q)?1-(t-q.V-.64+F(q))/.86:0))
  return`<div style="left:${M?36:552}px;top:1135px;width:492px;height:625px;border-radius:34px;background:${M?'linear-gradient(#f9dcd6,#f4c9c2)':'linear-gradient(#eef3dc,#dde8c4)'};border:3px solid #fff;color:${c};box-shadow:0 14px 40px #0006,0 0 ${lit*50}px ${lit*16}px ${M?'#ff6b5e':'#8be36b'};transform:translateY(${(1-i0)*700}px) scale(${1+.03*lit})">
  <div class=abs style="left:204px;top:-42px;width:84px;height:84px;border-radius:50%;background:${ic};border:4px solid #fff;display:grid;place-items:center">${M?crs(46):chk(50)}</div>
  <div class="abs c" style="top:40px;font-family:Abril;font-weight:400;font-size:66px;line-height:1;letter-spacing:2px">${v}</div><div class=abs style="left:70px;right:70px;top:114px;height:3px;background:linear-gradient(90deg,transparent,${c}88,transparent)"></div>
@@ -28,14 +28,16 @@ function board(t){const i0=bk((t-D.Q.find(q=>t<q.end).a0)/.35);return['MYTH','FA
 function draw(t){let h='';const q=D.Q.find(q=>t>=q.h0&&t<q.end)
  if(q){const hook=t<q.a0
   const open=hook&&!q.i   // first question: the presenter is on screen, heading on the wall above her, question below
-  h+=open?`<div style="left:0;right:0;top:1130px;bottom:0;background:linear-gradient(#0b254500,#0b2545 190px)"></div>`:`<div style="inset:0;background:linear-gradient(#0b254599,#0b254500 17%,#0b254500 60%,#0b2545aa)"></div>`
+  const u=q.i?1:io((t-q.a0+.25)/.5)   // 0..1 across the change from the opening shot to the first answer
+  if(open||u<1)h+=`<div style="left:0;right:0;top:${1130+60*u}px;bottom:0;background:linear-gradient(#0b254500,#0b2545 ${190-40*u}px)"></div>`
+  h+=`<div style="inset:0;opacity:${u};background:linear-gradient(#0b254599,#0b254500 17%,#0b254500 60%,#0b2545aa)"></div>`
   if(hook&&!open)h+=bg(t-q.h0)
   // flash + verdict
   const dv=t-q.V;if(dv>=0&&dv<.5)h+=`<div style="inset:0;box-shadow:inset 0 0 220px 60px ${q.v=='MYTH'?R:G};opacity:${1-dv/.5}"></div>`
   // header
-  h+=`<div style="left:50px;right:50px;top:44px;display:flex;gap:12px">${D.Q.map((o,i)=>`<div style="flex:1;height:12px;border-radius:6px;background:${open?'#0b254540':'#ffffff55'};overflow:hidden"><div style="height:100%;width:${cl((t-o.h0)/(o.end-o.h0))*100}%;background:${A}"></div></div>`).join('')}</div>`
-  h+=`${hook&&!q.i?"":`<div style="left:50px;top:80px;background:#0b2545;border-radius:34px;padding:13px 28px;font-size:34px">MORTGAGE <span class=am>MYTHS &amp; FACTS</span></div>`}<div style="right:50px;top:80px;background:${A};color:${N};border-radius:34px;padding:13px 28px;font-size:34px">${q.i+1} / 6</div>`
-  if(hook){const a=t-q.h0,first=!q.i,p=bk((a-.05)/.35),x=out((t-q.a0+.14)/.14),long=q.text.length>80;let hl=0
+  h+=`<div style="left:50px;right:50px;top:44px;display:flex;gap:12px">${D.Q.map((o,i)=>`<div style="flex:1;height:12px;border-radius:6px;background:rgba(${11+244*u},${37+218*u},${69+186*u},${.25+.083*u});overflow:hidden"><div style="height:100%;width:${cl((t-o.h0)/(o.end-o.h0))*100}%;background:${A}"></div></div>`).join('')}</div>`
+  h+=`${!q.i&&u<=0?"":`<div style="opacity:${u};transform:translateY(${(1-u)*-24}px);left:50px;top:80px;background:#0b2545;border-radius:34px;padding:13px 28px;font-size:34px">MORTGAGE <span class=am>MYTHS &amp; FACTS</span></div>`}<div style="right:50px;top:80px;background:${A};color:${N};border-radius:34px;padding:13px 28px;font-size:34px">${q.i+1} / 6</div>`
+  if(hook){const a=t-q.h0,first=!q.i,p=bk((a-.05)/.35),x=first?io((t-q.a0+.42)/.3):out((t-q.a0+.14)/.14),long=q.text.length>80;let hl=0
    const txt=q.text.split(' ').map((w,i)=>{if(w.startsWith('*'))hl=1;const c=hl;if(w.endsWith('*'))hl=0;const k=(t-q.wt[i]+.04)/.16;return`<span style="display:inline-block;opacity:${.16+.84*cl(k)};transform:scale(${k>0&&k<1?1+.12*Math.sin(k*3.14):1});color:${c&&k>0?A:'#fff'}">${w.replace(/\*/g,'')}</span>`}).join(' ')
    const sp=t>q.wt[0]&&t<q.a0-.4,bars=[...Array(31)].map((_,i)=>`<i style="width:11px;border-radius:6px;background:${A};height:${sp?12+52*Math.abs(Math.sin(t*(9+i%5*2.3)+i*1.7))*(1-Math.abs(i-15)/20):11}px"></i>`).join('')
    if(first){const z=.94+.06*out(a/.35);h+=`<div class=c style="top:152px;font-size:152px;font-weight:900;letter-spacing:-6px;line-height:1.05;color:${N};text-shadow:0 0 30px #fff9;transform:scale(${z});opacity:${1-x}">MORTGAGE</div><div class=c style="top:318px;display:flex;justify-content:center;align-items:center;gap:24px;transform:scale(${z});opacity:${1-x}"><div style="transform:rotate(-2deg)">${stamp('MYTH',72).replace('MYTH</div>','MYTHS</div>')}</div><div style="font-size:88px;color:${N}">&amp;</div><div style="transform:rotate(2deg)">${stamp('FACT',72).replace('FACT</div>','FACTS</div>')}</div></div>`}
@@ -50,8 +52,8 @@ function draw(t){let h='';const q=D.Q.find(q=>t>=q.h0&&t<q.end)
    // captions
    let c=null;for(const x of q.cap)if(t>=x[0][1]-.06)c=x
    if(c&&!(c==q.cap[0]&&dv>=0)){const p=bk((t-c[0][1]+.06)/.18);let now=-1;c.forEach((w,i)=>{if(t>=w[1]-.04)now=i});h+=`<div class="c cap" style="top:1016px;transform:scale(${.85+.15*p})">${c.map((w,i)=>`<span style="color:${i==now?A:'#fff'}">${w[0]}</span>`).join(' ')}</div>`}}
-  if(!hook)h+=`<div style="left:0;right:0;top:1190px;bottom:0;background:linear-gradient(#0b254500,#0b2545 150px)"></div>`
-  if(!hook||q.i)h+=`<div class=c style="top:1785px;font-size:40px;text-shadow:0 2px 10px #000a">${D.name} <span class=am>|</span> <span style="font-weight:600">${D.role}</span></div>`
+  if(!hook&&u>=1)h+=`<div style="left:0;right:0;top:1190px;bottom:0;background:linear-gradient(#0b254500,#0b2545 150px)"></div>`
+  if(!hook||q.i)h+=`<div class=c style="opacity:${q.i?1:cl((t-q.a0-.2)/.25)};top:1785px;font-size:40px;text-shadow:0 2px 10px #000a">${D.name} <span class=am>|</span> <span style="font-weight:600">${D.role}</span></div>`
   if(!hook)h+=board(t)
   if(dv>=0&&dv<.8-F(q)){const m=io((dv-.42+F(q))/.27),s=dv<.16?2.4-1.4*out(dv/.16):1,sh=dv<.4?Math.sin(dv*70)*10*(1-dv/.4):0
    h+=`<div class=c style="top:${745+440*m}px;transform:translateX(${sh+(q.v=='MYTH'?-255:255)*m}px) scale(${s*(1-.72*m)}) rotate(${-6*(1-m)}deg);opacity:${cl(dv*12)*(1-cl((dv-.65+F(q))/.1))}">${stamp(q.v,170)}</div>`}
