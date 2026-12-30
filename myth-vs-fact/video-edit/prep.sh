@@ -5,4 +5,4 @@ HDR="zscale=t=linear:npl=400,format=gbrpf32le,zscale=p=bt709,tonemap=mobius:para
 for f in $U/*.mov; do n=$(basename $f .mov); v="$HDR"; [[ $n == *4593 ]] && v="eq=gamma=1.28:contrast=1.04:saturation=0.97"
  (ffmpeg -v error -y -i $f -an -vf "$v,fps=30,scale=1080:1920:in_color_matrix=bt709,unsharp=5:5:0.35" -pix_fmt bgr24 -f rawvideo $n.bgr) & done
 wait
-mkdir -p br/look; ffmpeg -v error -y -i $U/984dad9d-IMG_4593.mov -an -vf "eq=gamma=1.28:contrast=1.04:saturation=0.97,fps=30,scale=720:-2" -q:v 2 br/look/%04d.jpg
+# next: retouch.py for each clip

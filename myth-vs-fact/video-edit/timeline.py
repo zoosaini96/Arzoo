@@ -14,14 +14,14 @@ Q = [
  dict(clip="1861d167-IMG_8950", a=.52, b=5.42, v="FACT", vt=1.12, au="car-loan-mortgage", ph="g_carjoin", text="Your *car loan payment* can affect how much mortgage you qualify for!",
   cap=c("It's@.65 a@.9 FACT!@1.12|It's@1.6 your@1.82 debt@2.06 obligation@2.46|and@3.1 it@3.28 can@3.44 reduce@3.66|your@4.0 mortgage@4.16 affordability.@4.7"), g="afford", g0=3.2),
  dict(clip="5646af0c-IMG_8951", a=.5, b=1.95, v="FACT", vt=1.1, au="part-time-mortgage", ph="g_partjoin", text="You can get a mortgage even if you are working *part-time!*",
-  cap=c("It's@.6 a@.85 FACT!@1.1"), ex="part", exd=4.0),
+  cap=c("It's@.6 a@.85 FACT!@1.1"), hold=.65, tail=1.5),
  dict(clip="68697a0f-IMG_8951", a=.62, b=2.0, v="FACT", vt=1.2, au="property-taxes-expenses", ph="g_taxjoin", text="*Property taxes, heating costs, condo fees* and other expenses can affect your qualification and budget!",
-  cap=c("It's@.75 a@.97 FACT!@1.2"), ex="costs", exd=4.6),
+  cap=c("It's@.75 a@.97 FACT!@1.2"), hold=1.0, tail=1.55),
 ]
 for n, q in enumerate(Q): q["pid"] = n
 Q = [Q[n] for n in (0, 3, 1, 4, 2, 5)]  # myth, fact, myth, fact, myth, fact
 LOOK = [(.0, 1.09), (.9, 1.2), (.4, 1.12), (.2, 1.09), (1.2, 1.2), (0, 1.12)]  # start offset, zoom of the silent clip per hook
-t = INTRO = 2.6; V = [dict(k="intro", t0=0, t1=INTRO, clip="984dad9d-IMG_4593", a=.3, sp=1, z0=1.12, z1=1.2)]; A = []
+t = INTRO = 2.1; V = [dict(k="intro", t0=0, t1=INTRO, clip="984dad9d-IMG_4593", a=.3, sp=1, z0=1.12, z1=1.2)]; A = []
 for i, q in enumerate(Q):
     d = json.load(open(f"{W}/tts/{q['ph']}.json")); ad = .12; hl = ad + .15 + d["dur"] + .35
     wt, cur = [], None
@@ -39,8 +39,8 @@ for i, q in enumerate(Q):
     q["cap"] = [[[w, x + o] for w, x in ch] for ch in q["cap"]]
     for k in ("g0",):
         if k in q: q[k] += o
-    V.append(dict(k="ans", i=i, t0=t, t1=t + L, clip=q["clip"], a=q["a"], sp=1, z0=1.09, z1=1.1, pt=q["V"], pz=1.13)); t += L; q["a1"] = t
-    if "ex" in q: q["x0"] = t; t += q["exd"]; V.append(dict(k="ex", t0=q["x0"], t1=t, clip="984dad9d-IMG_4593", a=.3, sp=.9, z0=1.1, z1=1.15))
+    L += q.get("hold", 0)   # short answers linger a moment so the line can land in its box
+    V.append(dict(k="ans", i=i, tail=q.get("tail"), end=q["b"], t0=t, t1=t + L, clip=q["clip"], a=q["a"], sp=1, z0=1.09, z1=1.1, pt=q["V"], pz=1.13)); t += L; q["a1"] = t
     q["end"] = t
 END = t; T = t + 5.6
 V.append(dict(k="end", t0=END, t1=T, clip="984dad9d-IMG_4593", a=0, sp=.82, z0=1.1, z1=1.1))

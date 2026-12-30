@@ -25,7 +25,7 @@ def s(i, t, v, cut=None):
     a = load(f"{W}/dl/s{i}.mp3"); a = a / max(1e-6, abs(a).max()) * v
     if cut: c = int(cut * SR); a = a[:c]; a[-c // 3:] *= np.linspace(1, 0, len(a[-c // 3:]))
     put(fx, a, max(0, t))
-s(1490, 0, .3); s(2357, .35, .3); s(2357, .7, .3); s(951, .95, .14)
+s(1490, 0, .3); s(2357, .35, .3); s(2357, .7, .3); s(951, .8, .14)
 for q in D["Q"]:
     s(166, q["h0"] - .2, .3); s(2354, q["h0"] + .06, .2)
     s(948, q["V"], .2, .8) if q["v"] == "MYTH" else s(2870, q["V"], .24, 1.6)
@@ -34,7 +34,6 @@ for q in D["Q"]:
     if q.get("g") == "docs": [s(2357, q["g0"] + .2 + i * .28, .24) for i in range(3)]
     if q.get("g") == "lenders": [s(2357, q["g0"] + .95 + i * .35, .24) for i in range(3)]
     if q.get("g") == "five": s(2357, q["V"] + 3.43, .35)
-    if q.get("ex"): s(1490, q["x0"], .22); n = 3 if q["ex"] == "part" else 4; st = .5 if n == 3 else .4; [s(2357, q["x0"] + .52 + i * st, .28) for i in range(n)]
 s(166, D["END"] - .2, .3); s(938, D["END"] + .3, .2)
 m = sp + mu + fx; m = m[:int(D["T"] * SR)]; sf.write(f"{W}/m/_m.wav", m, SR)
 sf.write(f"{W}/m/_sp.wav", sp, SR); print("music-only / speech rms", 20 * np.log10(np.sqrt((mu ** 2).mean())), 20 * np.log10(np.sqrt((sp ** 2).mean())))
