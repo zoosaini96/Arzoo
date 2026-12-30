@@ -20,7 +20,7 @@ Q = [
 ]
 for n, q in enumerate(Q): q["pid"] = n
 Q = [Q[n] for n in (0, 3, 1, 4, 2, 5)]  # myth, fact, myth, fact, myth, fact
-t = 0; V = []; A = []   # V: camera clips; everything else is a full graphics page
+t = 0; V = []; A = []   # V: camera clips; questions 2-6 and the contact page are full graphics pages
 for i, q in enumerate(Q):
     d = json.load(open(f"{W}/tts/{q['ph']}.json")); ad = .12 if i else .4; hl = ad + .15 + d["dur"] + .35
     wt, cur = [], None
@@ -32,6 +32,7 @@ for i, q in enumerate(Q):
     if q["ph"] == "g_taxjoin" or len(wt) != len(words): print(i, len(wt), len(words))
     assert len(wt) == len(words), (q["ph"], len(wt), words)
     q.update(i=i, h0=t, h1=t + hl, wt=[t + x for x in wt]); A.append([f"hook:{q['au']}", t + ad, hl])
+    if not i: V.append(dict(k="open", i=0, t0=0, t1=hl, clip="984dad9d-IMG_4593", a=.8, end=.8 + hl, sp=1))   # she is on screen for the first question
     t += hl
     o = t - q["a"]; q["a0"] = t; q["V"] = q["vt"] + o; L = q["b"] - q["a"]; A.append([f"ans:{q['clip']}", t, L, q["a"]])
     q["cap"] = [[[w, x + o] for w, x in ch] for ch in q["cap"]]

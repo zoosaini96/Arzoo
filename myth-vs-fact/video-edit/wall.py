@@ -7,7 +7,8 @@ F = np.memmap(f"{W}/m/{clip}.r.bgr", np.uint8, "r").reshape(-1, 1920, 1080, 3)
 SG = vision.ImageSegmenter.create_from_options(vision.ImageSegmenterOptions(base_options=BaseOptions(model_asset_path=f"{W}/skin/selfie_multiclass_256x256.tflite"), output_confidence_masks=True))
 G = lambda x, s: cv2.GaussianBlur(x, (0, 0), s)
 Z = .85                                              # her size in the frame (1 = as filmed); smaller = further away
-M = np.float32([[Z, 0, 540 * (1 - Z)], [0, Z, 450 - 560 * Z]]); PAD = int(540 * (1 - Z)) + 1
+DY = 228 if clip.endswith("4593") else 0            # the opening shot sits lower, so the heading has the wall above her
+M = np.float32([[Z, 0, 540 * (1 - Z)], [0, Z, 450 - 560 * Z + DY]]); PAD = int(540 * (1 - Z)) + 1
 Y0, Y1 = 0, 1140                                    # part of the frame that changes
 C = np.zeros((1920, 1080, 3), np.float32); A = np.zeros((1920, 1080), np.float32); Q = A.copy()
 def frame(name, X, Y, PW, PH):                      # the camera is on a tripod, so the paintings stay put
@@ -18,13 +19,13 @@ def frame(name, X, Y, PW, PH):                      # the camera is on a tripod,
     fr[b:-b, b:-b] = cv2.resize(p, (w, h), interpolation=cv2.INTER_AREA)
     fr[b:b + 7, b:-b] *= np.linspace(.72, 1, 7)[:, None, None]; fr[b:-b, b:b + 5] *= np.linspace(.8, 1, 5)[None, :, None]   # shade the frame casts on the canvas
     C[Y:Y + PH, X:X + PW] = fr; A[Y:Y + PH, X:X + PW] = 1; Q[Y + 8:Y + PH + 13, X + 6:X + PW + 11] = 1
-frame("basket.png", 28, 214, 404, 435); frame("birds.png", 648, 214, 404, 435)   # close together, so both run in behind her head and hair
+frame("basket.png", 28, 214 + DY, 404, 435); frame("birds.png", 648, 214 + DY, 404, 435)   # close together, so both run in behind her head and hair
 art = G(C, 1.1) * .94 + 9 * G(A, 1.1)[..., None]; am = G(A, .8); sh = G(Q, 5) * .22 + G(Q, 17) * .2
 rng = np.random.default_rng(1)
 RS = 300                                            # the stretch eases in over the outer RS pixels
 d = np.abs(np.arange(1080, dtype=np.float32) - 539.5); u = np.clip((d - (540 - RS)) / RS, 0, 1); lim = (540 - RS) / Z
 sx = np.where(d < 540 - RS, d / Z, lim + RS / Z * u - (540 / Z - 539.5) * u ** 2)                             # reaches the filmed edge exactly at the frame edge
-WX = np.tile((540 + np.sign(np.arange(1080) - 539.5) * sx).astype(np.float32), (1920, 1)); WY = np.tile(((np.arange(1920, dtype=np.float32) - 450) / Z + 560)[:, None], (1, 1080))
+WX = np.tile((540 + np.sign(np.arange(1080) - 539.5) * sx).astype(np.float32), (1920, 1)); WY = np.tile(((np.arange(1920, dtype=np.float32) - 450 - DY) / Z + 560)[:, None], (1, 1080))
 MX = np.tile(((np.arange(1080, dtype=np.float32) - 540 * (1 - Z)) / Z), (1920, 1))
 def touch(i):                                       # rows where a hand leaves the filmed picture, left and right
     e = [cv2.GaussianBlur(np.array(F[i][:, x:x + 4]).mean(1).astype(np.float32)[:, None], (1, 0), .1, sigmaY=4).reshape(1920, 3) for x in (0, 1076)]

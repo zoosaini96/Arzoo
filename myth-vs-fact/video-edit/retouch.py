@@ -35,9 +35,39 @@ def masks(im):
 SM, EVEN, LIFT = .9, .34, 1.2
 def tone(im):
     sk, keep, ov = masks(im); return np.median(cv2.cvtColor(im.astype(np.float32) / 255, cv2.COLOR_BGR2Lab)[sk * (1 - keep) * ov > .5], 0)
-MED = np.mean([tone(np.array(F[i])) for i in np.linspace(3, len(F) - 4, 6).astype(int)], 0)  # one target per clip, so nothing flickers
+pick = lambda V: [np.array(V[i]) for i in np.linspace(3, len(V) - 4, 6).astype(int)]
+grade = lambda im: im
+if clip.endswith("4593"):   # opening clip, filmed in different light: match the wall, then the skin, to the first answer clip
+    R0, R1 = (np.memmap(f"{W}/m/d43c0521-IMG_8946.{e}", np.uint8, "r").reshape(-1, 1920, 1080, 3) for e in ("bgr", "r.bgr"))
+    def parts(V):                                 # typical colours of hair, skin, sweater and wall, dark to light
+        out = []
+        for im in pick(V):
+            c = np.ascontiguousarray(cv2.cvtColor(im[120:1200], cv2.COLOR_BGR2RGB)); m = SG.segment(mp.Image(image_format=mp.ImageFormat.SRGB, data=c)).confidence_masks
+            g = [cv2.resize(np.squeeze(a.numpy_view()), (270, 270)) for a in m]; x = cv2.resize(im[120:1200], (270, 270), interpolation=cv2.INTER_AREA).astype(np.float64) / 255; r = []
+            for a in (g[1], g[2] + g[3], g[4], g[0]):
+                p = x[a > .93];
+                p = p[np.argsort(p.sum(1))]; r += [np.median(p[int(len(p) * lo):int(len(p) * hi)], 0) for lo, hi in ((.08, .3), (.4, .6), (.7, .92))]
+            out.append(r)
+        return np.mean(out, 0)
+    LAB = lambda x: cv2.cvtColor(np.clip(x, 0, 1).astype(np.float32), cv2.COLOR_BGR2Lab)
+    patch = lambda V: np.mean([LAB(np.median(im[y:y + 80, x:x + 80].reshape(-1, 3), 0)[None, None] / 255)[0, 0] for im in pick(V) for y, x in ((100, 60), (100, 500), (100, 940), (60, 300))], 0)   # bare wall above her
+    vest = lambda im: (lambda l: np.median(l[(np.hypot(l[..., 1], l[..., 2]) > 48)], 0))(LAB(im[850:1300, 250:850].astype(np.float32) / 255))
+    a, b = parts(F), parts(R0); wab = patch(R0)[1:]; lb = LAB(b[None]); lb[0, 9:, 1:] = wab; b = cv2.cvtColor(lb, cv2.COLOR_Lab2BGR)[0].astype(float)
+    wt = np.repeat([1.5, .5, 1.6, 2.5], 3)[:, None]; a1 = np.c_[a, np.ones(12)]; I = np.r_[np.eye(3), np.zeros((1, 3))]
+    T = I + np.linalg.solve((a1 * wt).T @ (a1 * wt) + np.diag([.02, .02, .02, .002]), (a1 * wt).T @ ((b - a) * wt))   # one smooth colour change for the whole picture
+    print("fit error", np.abs(a1 @ T - b).max().round(3)); T = T.T.astype(np.float32)
+    VR = np.mean([vest(x) for x in pick(R0)], 0); VF = np.mean([vest(np.clip(cv2.transform(x.astype(np.float32) / 255, T), 0, 1) * 255) for x in pick(F)], 0); dv = (VR - VF).astype(np.float32); print("wall", wab.round(1), "sweater", VR.round(1), "from", VF.round(1))
+    def grade(im):                                # then the leftovers: plain wall (almost no colour) and red sweater (very strong colour)
+        l = LAB(cv2.transform(im.astype(np.float32) / 255, T)); ch = np.hypot(l[..., 1], l[..., 2])
+        w = np.clip((17 - ch) / 6, 0, 1) * np.clip((l[..., 0] - 45) / 20, 0, 1); s = np.clip((ch - 48) / 12, 0, 1)
+        l[..., 1:] += .9 * w[..., None] * (wab.astype(np.float32) - l[..., 1:]); l += s[..., None] * dv; l[..., 0] += s * .3 * (VR[0] - l[..., 0])
+        return (np.clip(cv2.cvtColor(l, cv2.COLOR_Lab2BGR), 0, 1) * 255 + .5).astype(np.uint8)
+    EVEN = .6
+MED = np.mean([tone(grade(x)) for x in pick(F)], 0)  # one target per clip, so nothing flickers
+SHIFT = np.zeros(3, np.float32)
+if clip.endswith("4593"): goal = np.mean([tone(x) for x in pick(R1)], 0); print("skin", MED, "goal", goal); SHIFT = (goal - MED - [1.8, 0, -.8]).astype(np.float32)
 def retouch(im):
-    sk, keep, ov = masks(im); f = im.astype(np.float32) / 255; lab = cv2.cvtColor(f, cv2.COLOR_BGR2Lab)
+    im = grade(im); sk, keep, ov = masks(im); f = im.astype(np.float32) / 255; lab = cv2.cvtColor(f, cv2.COLOR_BGR2Lab)
     m = sk * (1 - keep); med = MED
     # 1 smooth: split into detail sizes; keep fine texture, fade blotches and marks, leave real features (large differences) alone
     b0 = G(lab, 1.3); b1 = mg(lab, m, 6, 2); b2 = mg(lab, m, 20, 4)
@@ -49,7 +79,7 @@ def retouch(im):
     d = np.clip((big - b2)[..., :1], -5, 6); o[..., :1] += fw * .45 * d
     # 3 brighten softly, less where it is already bright so there is no shine
     s = np.clip(sk, 0, 1); lift = LIFT * np.clip((92 - o[..., 0]) / 30, 0, 1) * np.clip(o[..., 0] / 35, 0, 1); o[..., 0] += lift * s * (1 - .75 * keep)
-    o[..., 2] -= .2 * m; o[..., 0] = np.clip(o[..., 0], 0, 100)
+    o += SHIFT * (sk * (1 - .6 * keep))[..., None]; o[..., 2] -= .2 * m; o[..., 0] = np.clip(o[..., 0], 0, 100)
     return (np.clip(cv2.cvtColor(o, cv2.COLOR_Lab2BGR), 0, 1) * 255 + .5).astype(np.uint8)
 if len(sys.argv) > 3:
     cv2.imwrite(sys.argv[4], np.hstack([x[250:1100, 250:850] for i in sys.argv[3].split(",") for x in (np.array(F[int(i)]), retouch(np.array(F[int(i)])))]))

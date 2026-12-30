@@ -1,6 +1,6 @@
 # Mortgage Facts & Myths: credits and edit notes
 
-`mortgage-myths-and-facts-final.mp4` is 1080x1920, 30 fps, about 53 s, H.264/AAC. The presenter appears only while she answers.
+`mortgage-myths-and-facts-final.mp4` is 1080x1920, 30 fps, about 53 s, H.264/AAC. The presenter is on screen for the first question and for every answer; questions 2 to 6 are text pages.
 
 ## Third-party media
 - **Music** (Mixkit free license): track 33.
