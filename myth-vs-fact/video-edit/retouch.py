@@ -32,7 +32,7 @@ def masks(im):
         k = np.zeros(sk.shape, np.uint8); cv2.fillConvexPoly(k, cv2.convexHull(pt[i]).astype(np.int32), 255); keep = np.maximum(keep, cv2.dilate(k, cv2.getStructuringElement(2, (2 * d + 1, 2 * d + 1))) / 255.)
     ov = np.zeros(sk.shape, np.uint8); cv2.fillConvexPoly(ov, cv2.convexHull(pt[OVAL]).astype(np.int32), 255)
     return G(sk, 5), G(keep.astype(np.float32), 5), G(ov.astype(np.float32) / 255, 14)
-SM, EVEN, LIFT = .9, .38, 4.8
+SM, EVEN, LIFT = .9, .34, 1.2
 def tone(im):
     sk, keep, ov = masks(im); return np.median(cv2.cvtColor(im.astype(np.float32) / 255, cv2.COLOR_BGR2Lab)[sk * (1 - keep) * ov > .5], 0)
 MED = np.mean([tone(np.array(F[i])) for i in np.linspace(3, len(F) - 4, 6).astype(int)], 0)  # one target per clip, so nothing flickers
@@ -46,10 +46,10 @@ def retouch(im):
     # 2 even: pull uneven patches towards the overall skin tone; colour also on the neck and hands so everything matches
     big = mg(lab, m, 70); fw = (m * ov)[..., None]; aw = m[..., None]
     o[..., :1] += fw * EVEN * (med - big)[..., :1]; o[..., 1:] += aw * .55 * (med - big)[..., 1:]
-    d = np.clip((big - b2)[..., :1], -5, 8); o[..., :1] += fw * .45 * d
+    d = np.clip((big - b2)[..., :1], -5, 6); o[..., :1] += fw * .45 * d
     # 3 brighten softly, less where it is already bright so there is no shine
     s = np.clip(sk, 0, 1); lift = LIFT * np.clip((92 - o[..., 0]) / 30, 0, 1) * np.clip(o[..., 0] / 35, 0, 1); o[..., 0] += lift * s * (1 - .75 * keep)
-    o[..., 2] -= .8 * m; o[..., 0] = np.clip(o[..., 0], 0, 100)
+    o[..., 2] -= .2 * m; o[..., 0] = np.clip(o[..., 0], 0, 100)
     return (np.clip(cv2.cvtColor(o, cv2.COLOR_Lab2BGR), 0, 1) * 255 + .5).astype(np.uint8)
 if len(sys.argv) > 3:
     cv2.imwrite(sys.argv[4], np.hstack([x[250:1100, 250:850] for i in sys.argv[3].split(",") for x in (np.array(F[int(i)]), retouch(np.array(F[int(i)])))]))

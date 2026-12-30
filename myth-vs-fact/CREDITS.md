@@ -1,6 +1,6 @@
 # Mortgage Facts & Myths: credits and edit notes
 
-`mortgage-facts-and-myths-version-1.mp4` and `-version-2.mp4` are 1080x1920, 30 fps, about 55 s, H.264/AAC. Version 2 shows a text screen instead of the presenter while the AI voice speaks, from the second myth on.
+`mortgage-myths-and-facts-final.mp4` is 1080x1920, 30 fps, about 53 s, H.264/AAC. The presenter appears only while she answers.
 
 ## Third-party media
 - **Music** (Mixkit free license): track 33.
@@ -9,5 +9,7 @@
 - **Hook voice**: generated with the Kokoro text-to-speech model (`edit/voice.py`).
 
 ## Rebuild
-In `video-edit/`: `prep.sh`, `retouch.py` (skin retouch, per clip), `timeline.py`, `overlay.js`, `mix.py`, `compose.py`; set `VERSION=2` for version 2. Name, title and phone number are at the top of `timeline.py`.
+In `video-edit/`: `prep.sh`, `retouch.py` (skin retouch, per clip), `wall.py` (hangs the bird painting, per clip), `timeline.py`, `overlay.js`, `mix.py`, `compose.py`. Name, title and phone number are at the top of `timeline.py`.
 The original camera clips are not stored in this repository.
+
+Wall painting (`video-edit/art/birds.png`): photo supplied by the owner of this project, added to the wall digitally.

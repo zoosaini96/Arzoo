@@ -25,11 +25,11 @@ def s(i, t, v, cut=None):
     a = load(f"{W}/dl/s{i}.mp3"); a = a / max(1e-6, abs(a).max()) * v
     if cut: c = int(cut * SR); a = a[:c]; a[-c // 3:] *= np.linspace(1, 0, len(a[-c // 3:]))
     put(fx, a, max(0, t))
-s(1490, 0, .3); s(2357, .35, .3); s(2357, .7, .3); s(951, .8, .14)
+s(1490, 0, .3)
 for q in D["Q"]:
-    s(166, q["h0"] - .2, .3); s(2354, q["h0"] + .06, .2)
+    if q["i"]: s(166, q["h0"] - .2, .3); s(2354, q["h0"] + .06, .2)
     s(948, q["V"], .2, .8) if q["v"] == "MYTH" else s(2870, q["V"], .24, 1.6)
-    s(3005, q["V"] + .42, .22); s(2357, q["V"] + .68, .34)
+    e = .24 if q.get("hold") else 0; s(3005, q["V"] + .42 - e, .22); s(2357, q["V"] + .68 - e, .34)
     if "g0" in q: s(2354, q["g0"], .2)
     if q.get("g") == "docs": [s(2357, q["g0"] + .2 + i * .28, .24) for i in range(3)]
     if q.get("g") == "lenders": [s(2357, q["g0"] + .95 + i * .35, .24) for i in range(3)]

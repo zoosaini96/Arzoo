@@ -14,16 +14,15 @@ Q = [
  dict(clip="1861d167-IMG_8950", a=.52, b=5.42, v="FACT", vt=1.12, au="car-loan-mortgage", ph="g_carjoin", text="Your *car loan payment* can affect how much mortgage you qualify for!",
   cap=c("It's@.65 a@.9 FACT!@1.12|It's@1.6 your@1.82 debt@2.06 obligation@2.46|and@3.1 it@3.28 can@3.44 reduce@3.66|your@4.0 mortgage@4.16 affordability.@4.7"), g="afford", g0=3.2),
  dict(clip="5646af0c-IMG_8951", a=.5, b=1.95, v="FACT", vt=1.1, au="part-time-mortgage", ph="g_partjoin", text="You can get a mortgage even if you are working *part-time!*",
-  cap=c("It's@.6 a@.85 FACT!@1.1"), hold=.65, tail=1.5),
+  cap=c("It's@.6 a@.85 FACT!@1.1"), hold=.35, tail=1.5),
  dict(clip="68697a0f-IMG_8951", a=.62, b=2.0, v="FACT", vt=1.2, au="property-taxes-expenses", ph="g_taxjoin", text="*Property taxes, heating costs, condo fees* and other expenses can affect your qualification and budget!",
-  cap=c("It's@.75 a@.97 FACT!@1.2"), hold=1.0, tail=1.55),
+  cap=c("It's@.75 a@.97 FACT!@1.2"), hold=.6, tail=1.55),
 ]
 for n, q in enumerate(Q): q["pid"] = n
 Q = [Q[n] for n in (0, 3, 1, 4, 2, 5)]  # myth, fact, myth, fact, myth, fact
-LOOK = [(.0, 1.09), (.9, 1.2), (.4, 1.12), (.2, 1.09), (1.2, 1.2), (0, 1.12)]  # start offset, zoom of the silent clip per hook
-t = INTRO = 2.1; V = [dict(k="intro", t0=0, t1=INTRO, clip="984dad9d-IMG_4593", a=.3, sp=1, z0=1.12, z1=1.2)]; A = []
+t = 0; V = []; A = []   # V: camera clips; everything else is a full graphics page
 for i, q in enumerate(Q):
-    d = json.load(open(f"{W}/tts/{q['ph']}.json")); ad = .12; hl = ad + .15 + d["dur"] + .35
+    d = json.load(open(f"{W}/tts/{q['ph']}.json")); ad = .12 if i else .4; hl = ad + .15 + d["dur"] + .35
     wt, cur = [], None
     for p, x, y in d["ph"]:
         if p == " ": cur = None
@@ -33,8 +32,7 @@ for i, q in enumerate(Q):
     if q["ph"] == "g_taxjoin" or len(wt) != len(words): print(i, len(wt), len(words))
     assert len(wt) == len(words), (q["ph"], len(wt), words)
     q.update(i=i, h0=t, h1=t + hl, wt=[t + x for x in wt]); A.append([f"hook:{q['au']}", t + ad, hl])
-    sp = min(1, (4.6 - LOOK[i][0]) / hl)
-    V.append(dict(k="hook", i=i, t0=t, t1=t + hl, clip="984dad9d-IMG_4593", a=LOOK[i][0], sp=sp, z0=LOOK[i][1], z1=LOOK[i][1] + .05)); t += hl
+    t += hl
     o = t - q["a"]; q["a0"] = t; q["V"] = q["vt"] + o; L = q["b"] - q["a"]; A.append([f"ans:{q['clip']}", t, L, q["a"]])
     q["cap"] = [[[w, x + o] for w, x in ch] for ch in q["cap"]]
     for k in ("g0",):
@@ -43,6 +41,5 @@ for i, q in enumerate(Q):
     V.append(dict(k="ans", i=i, tail=q.get("tail"), end=q["b"], t0=t, t1=t + L, clip=q["clip"], a=q["a"], sp=1, z0=1.09, z1=1.1, pt=q["V"], pz=1.13)); t += L; q["a1"] = t
     q["end"] = t
 END = t; T = t + 5.6
-V.append(dict(k="end", t0=END, t1=T, clip="984dad9d-IMG_4593", a=0, sp=.82, z0=1.1, z1=1.1))
-json.dump(dict(T=T, INTRO=INTRO, END=END, Q=Q, V=V, A=A, name=NAME, role=ROLE, phone=PHONE), open(f"{W}/m/timeline.json", "w"), ensure_ascii=False)
+json.dump(dict(T=T, END=END, Q=Q, V=V, A=A, name=NAME, role=ROLE, phone=PHONE), open(f"{W}/m/timeline.json", "w"), ensure_ascii=False)
 print("total", round(T, 2), [round(q["h0"], 2) for q in Q], round(END, 2))
