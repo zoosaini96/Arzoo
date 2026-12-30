@@ -11,14 +11,16 @@ def aroll(t):
     v = [v for v in D["V"] if t >= v["t0"] - 1e-6][-1]; F = clip(v["clip"]); x = (t - v["t0"]) / (v["t1"] - v["t0"])
     im = F[min(len(F) - 1, max(0, round((v["a"] + (t - v["t0"]) * v["sp"]) * FPS)))]; z = v["z0"] + (v["z1"] - v["z0"]) * x
     if "pt" in v and t >= v["pt"]: k = min(1, (t - v["pt"]) / .12); z += (v["pz"] - z) * (1 - (1 - k) ** 3) + .02 * (t - v["pt"]) / 4
-    if v["k"] == "ex": return np.zeros_like(im)
-    fy = 450 if v['k'] in ('hook', 'ans') else 560  # keep the face above the MYTH/FACT boxes
+    if v["k"] == "intro": return np.zeros_like(im)
+    fy = 450 if v['k'] in ('hook', 'ans', 'ex') else 560  # keep the face above the MYTH/FACT boxes
     M = np.float32([[z, 0, 540 * (1 - z)], [0, z, fy - 560 * z]])
     im = cv2.warpAffine(im, M, (1080, 1920), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
-    if v["k"] in ("intro", "end"): im = cv2.GaussianBlur(im, (0, 0), 3 if v["k"] == "intro" else 16)
+    if v["k"] == "end": im = cv2.GaussianBlur(im, (0, 0), 16)
     return im
 def frame(f):
-    o = cv2.imread(f"{W}/m/ov/{f:05d}.png", cv2.IMREAD_UNCHANGED); im = aroll(f / FPS); a = o[..., 3:].astype(np.uint16)
+    o = cv2.imread(f"{W}/m/ov/{f:05d}.png", cv2.IMREAD_UNCHANGED)
+    if o.shape[2] == 3: return o  # fully opaque graphics are saved without transparency
+    im = aroll(f / FPS); a = o[..., 3:].astype(np.uint16)
     return ((o[..., :3] * a + im * (255 - a) + 127) // 255).astype(np.uint8)
 if stills:
     cv2.imwrite(out, np.hstack([cv2.resize(frame(f), (432, 768), interpolation=cv2.INTER_AREA) for f in stills])); sys.exit()

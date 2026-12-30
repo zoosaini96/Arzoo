@@ -30,7 +30,6 @@ for q in D["Q"]:
     s(166, q["h0"] - .2, .3); s(2354, q["h0"] + .06, .2)
     s(948, q["V"], .2, .8) if q["v"] == "MYTH" else s(2870, q["V"], .24, 1.6)
     s(3005, q["V"] + .42, .22); s(2357, q["V"] + .68, .34)
-    if "b0" in q: s(3005, q["b0"], .25)
     if "g0" in q: s(2354, q["g0"], .2)
     if q.get("g") == "docs": [s(2357, q["g0"] + .2 + i * .28, .24) for i in range(3)]
     if q.get("g") == "lenders": [s(2357, q["g0"] + .95 + i * .35, .24) for i in range(3)]
