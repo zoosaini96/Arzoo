@@ -16,15 +16,24 @@ def aroll(t):
         p = min(len(F) - 1.001, s * FPS); j = int(p); im = cv2.addWeighted(np.array(F[j]), 1 - p + j, np.array(F[j + 1]), p - j, 0)
     else: im = F[min(len(F) - 1, max(0, round(s * FPS)))]
     return im
-def fade(t):    # opening shot fades out completely, then the first answer fades in
-    s = lambda x: (lambda x: x * x * (3 - 2 * x))(min(1, max(0, x)))
-    return 1 - s((t - CUT + .46) / .43) if t < CUT else s((t - CUT + .03) / .43)
+FLIP = .36
+def flip(im, t):   # the opening shot turns over like a card, with the first answer on the other side
+    p = (t - CUT) / FLIP + .5
+    if not 0 < p < 1: return im
+    out = np.zeros(im.shape, np.float32)
+    for k in range(5):                                # five moments per frame give natural motion blur
+        q = min(1, max(0, p + (k - 2) * .2 / (FPS * FLIP) * .6)); q = min(q, .499) if t < CUT else max(q, .501)
+        a = np.pi * q * q * (3 - 2 * q); a = a if t < CUT else a - np.pi; z = 1 - .1 * np.sin(np.pi * q)
+        c = np.float32([[-540, -960], [540, -960], [540, 960], [-540, 960]]); d = 2600 / (2600 + c[:, 0] * np.sin(a))
+        to = np.stack([540 + c[:, 0] * np.cos(a) * d * z, 960 + c[:, 1] * d * z], 1).astype(np.float32)
+        out += cv2.warpPerspective(im, cv2.getPerspectiveTransform(c + np.float32([540, 960]), to), (1080, 1920), flags=cv2.INTER_LINEAR, borderValue=(69, 37, 11))
+    return (out / 5 + .5).astype(np.uint8)
 def frame(f):
     o = cv2.imread(f"{W}/m/ov/{f:05d}.png", cv2.IMREAD_UNCHANGED)
     if o.shape[2] == 3: return o  # fully opaque graphics are saved without transparency
     im = aroll(f / FPS); a = o[..., 3:].astype(np.uint16)
-    r = ((o[..., :3] * a + im * (255 - a) + 127) // 255).astype(np.uint8); g = fade(f / FPS)
-    return r if g >= 1 else (r * g + .5).astype(np.uint8)
+    r = ((o[..., :3] * a + im * (255 - a) + 127) // 255).astype(np.uint8)
+    return flip(r, f / FPS)
 if stills:
     cv2.imwrite(out, np.hstack([cv2.resize(frame(f), (432, 768), interpolation=cv2.INTER_AREA) for f in stills])); sys.exit()
 p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", "1080x1920", "-r", "30", "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-crf", "17", "-preset", "fast", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", out], stdin=subprocess.PIPE)

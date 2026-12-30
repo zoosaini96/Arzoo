@@ -22,7 +22,7 @@ for n, q in enumerate(Q): q["pid"] = n
 Q = [Q[n] for n in (0, 3, 1, 4, 2, 5)]  # myth, fact, myth, fact, myth, fact
 t = 0; V = []; A = []   # V: camera clips; questions 2-6 and the contact page are full graphics pages
 for i, q in enumerate(Q):
-    d = json.load(open(f"{W}/tts/{q['ph']}.json")); ad = .12 if i else .4; hl = ad + .15 + d["dur"] + (.35 if i else .6)   # the opening holds a little longer for its fade-out
+    d = json.load(open(f"{W}/tts/{q['ph']}.json")); ad = .12 if i else .4; hl = ad + .15 + d["dur"] + .35
     wt, cur = [], None
     for p, x, y in d["ph"]:
         if p == " ": cur = None
