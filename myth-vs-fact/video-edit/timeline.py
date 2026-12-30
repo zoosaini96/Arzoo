@@ -38,7 +38,7 @@ for i, q in enumerate(Q):
     for k in ("g0",):
         if k in q: q[k] += o
     L += q.get("hold", 0)   # short answers linger a moment so the line can land in its box
-    V.append(dict(k="ans", i=i, tail=q.get("tail"), end=q["b"], t0=t, t1=t + L, clip=q["clip"], a=q["a"], sp=1, z0=1.09, z1=1.1, pt=q["V"], pz=1.13)); t += L; q["a1"] = t
+    V.append(dict(k="ans", i=i, tail=q.get("tail"), end=q["b"], t0=t, t1=t + L, clip=q["clip"], a=q["a"], sp=1)); t += L; q["a1"] = t
     q["end"] = t
 END = t; T = t + 5.6
 json.dump(dict(T=T, END=END, Q=Q, V=V, A=A, name=NAME, role=ROLE, phone=PHONE), open(f"{W}/m/timeline.json", "w"), ensure_ascii=False)

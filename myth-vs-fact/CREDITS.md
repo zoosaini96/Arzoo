@@ -9,7 +9,7 @@
 - **Hook voice**: generated with the Kokoro text-to-speech model (`edit/voice.py`).
 
 ## Rebuild
-In `video-edit/`: `prep.sh`, `retouch.py` (skin retouch, per clip), `wall.py` (hangs the bird painting, per clip), `timeline.py`, `overlay.js`, `mix.py`, `compose.py`. Name, title and phone number are at the top of `timeline.py`.
+In `video-edit/`: `prep.sh`, `retouch.py` (skin retouch, per clip), `wall.py` (hangs the two paintings and sets the framing, per clip), `timeline.py`, `overlay.js`, `mix.py`, `compose.py`. Name, title and phone number are at the top of `timeline.py`.
 The original camera clips are not stored in this repository.
 
-Wall painting (`video-edit/art/birds.png`): photo supplied by the owner of this project, added to the wall digitally.
+Wall paintings (`video-edit/art/birds.png`, `basket.png`): images supplied by the owner of this project, added to the wall digitally.

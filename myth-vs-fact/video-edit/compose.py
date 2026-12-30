@@ -1,4 +1,4 @@
-"""Zooms/cuts the camera clips and lays the overlay on top.  usage: compose.py WORK OUT.mp4 [times for stills]"""
+"""Cuts the camera clips and lays the overlay on top.  usage: compose.py WORK OUT.mp4 [times for stills]"""
 import sys, json, subprocess, numpy as np, cv2, os
 W, out = sys.argv[1:3]; D = json.load(open(f"{W}/m/timeline.json")); FPS = 30
 stills = [round(float(x) * 30) for x in sys.argv[3].split(",")] if len(sys.argv) > 3 else None
@@ -14,11 +14,6 @@ def aroll(t):
         s = v["tail"] + (s - v["tail"]) * (v["end"] - v["tail"]) / (v["a"] + v["t1"] - v["t0"] - v["tail"])
         p = min(len(F) - 1.001, s * FPS); j = int(p); im = cv2.addWeighted(np.array(F[j]), 1 - p + j, np.array(F[j + 1]), p - j, 0)
     else: im = F[min(len(F) - 1, max(0, round(s * FPS)))]
-    z = v["z0"] + (v["z1"] - v["z0"]) * x
-    if "pt" in v and t >= v["pt"]: k = min(1, (t - v["pt"]) / .12); z += (v["pz"] - z) * (1 - (1 - k) ** 3) + .02 * (t - v["pt"]) / 4
-    fy = 450  # keep the face above the MYTH/FACT boxes
-    M = np.float32([[z, 0, 540 * (1 - z)], [0, z, fy - 560 * z]])
-    im = cv2.warpAffine(im, M, (1080, 1920), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
     return im
 def frame(f):
     o = cv2.imread(f"{W}/m/ov/{f:05d}.png", cv2.IMREAD_UNCHANGED)
